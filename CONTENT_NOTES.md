@@ -16,3 +16,7 @@ Source materials: supplied 21 July 2025 fundraising PDF and PPTX, supplied board
 The hero uses the real campus photograph with a progressive CSS scroll animation and a reduced-motion fallback. To replace it with a cinematic sequence, capture matching photographs along a continuous camera path, preserving exposure and lighting. Export an approved interpolated sequence as a web-optimised muted video with the current photo retained as a poster/fallback. Generated interpolation may warp architecture; review windows, rooflines and signage. This effect is video-based, not a navigable 3D model. A true free-viewpoint experience requires reconstruction or a 3D asset.
 
 References: https://oryzo.ai/ and https://pear.no/ plus the supplied screen recordings informed large typography, visual storytelling and motion restraint. Their copy and assets are not reused.
+
+## Campus film integration
+
+The supplied Fast generation (Camera_pushing_toward_university…, 5 September 2026) now provides the opening film. The first six seconds are encoded as a silent H.264 file with frequent keyframes for seeking. A sticky hero maps normal document scroll progress to video time. No wheel/touch interception or autoplay is used. The first frame is the matching poster and image fallback. Reduced-motion users do not load the video and receive a normal-height static hero. Mobile uses a shorter scroll journey. This supersedes the original CSS-only campus motion description above.
