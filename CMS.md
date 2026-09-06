@@ -55,6 +55,8 @@ The site is served from the club's server at http://91.134.56.104:1338 by Docker
 
 **How a deploy happens.** Every push to `main` runs `.gitea/workflows/deploy.yml`. The first job builds the Docker image from a clean checkout and pushes it to Gitea's container registry, tagged with the commit and as `latest`. The second job runs on the host and, in `~/cic-deploy`, pulls that image, recreates the `cic-web` container and prunes old images. The server never builds anything and holds no copy of the code.
 
+**Secrets in Gitea.** The repository has two Action secrets, `REGISTRY_USER` and `REGISTRY_TOKEN`, a personal access token limited to the package scope, used to push and pull the image. If the token is revoked, create a new one under your Gitea settings, Applications, with `write:package`, and update the secret.
+
 **What lives on the server.** `~/cic-deploy/docker-compose.yml` and `backup.sh` (copies of the files in `deploy/`), plus `~/cic-deploy/.env` with `PAYLOAD_SECRET`, `DATABASE_URL` and `SITE_URL`. Uploaded images are on the Docker volume `cic_media`. The database is `cic` in the shared Postgres container, owned by the `cic` role.
 
 **Data safety.** The container starts by applying pending Payload migrations and never pushes schema. A cron job at 03:15 dumps the database and archives the media volume to `~/backups/cic`, keeping thirty days. To restore: `gunzip -c db-DATE.sql.gz | docker exec -i shared-postgres psql -U admin -d cic` and untar the media archive into the volume.
