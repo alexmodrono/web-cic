@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+payload/
+public/media
+source/video
+*.log
+.DS_Store

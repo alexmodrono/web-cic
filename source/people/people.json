@@ -1,0 +1,119 @@
+[
+ {
+  "name": "Eduardo de la Fuente M.",
+  "role": "President",
+  "group": "presidency",
+  "studies": "Bachelor of Business Administration",
+  "occupations": "Everwood Capital, CDI Global M&A",
+  "linkedin": "https://www.linkedin.com/in/eduardodelafuentem/",
+  "photo": "eduardo-de-la-fuente-m.webp"
+ },
+ {
+  "name": "Irene Vinuesa",
+  "role": "Vice President",
+  "group": "presidency",
+  "studies": "Bachelor of Business Administration & Business Analytics",
+  "occupations": "Goldman Sachs, Evercore",
+  "linkedin": "https://www.linkedin.com/in/irene-vinuesa-balmaseda/",
+  "photo": "irene-vinuesa.webp"
+ },
+ {
+  "name": "Claudia Montero Meléndez",
+  "role": "Senior Board Member",
+  "group": "board",
+  "studies": "Bachelor of Business Administration & Business Analytics",
+  "occupations": "BCG, Newry Global Media",
+  "linkedin": "https://www.linkedin.com/in/cmonteromelendez/",
+  "photo": "claudia-montero-melendez.webp"
+ },
+ {
+  "name": "Gabriel Gálvez de Esteban",
+  "role": "Senior Board Member",
+  "group": "board",
+  "studies": "Bachelor of Business Administration & Business Analytics",
+  "occupations": "Alantra, ACE",
+  "linkedin": "https://www.linkedin.com/in/gabriel-g%C3%A1lvez-de-esteban-/",
+  "photo": "gabriel-galvez-de-esteban.webp"
+ },
+ {
+  "name": "Íñigo Herrero",
+  "role": "Senior Board Member",
+  "group": "board",
+  "studies": "Bachelor of Business Administration & Business Analytics",
+  "occupations": "ACE, Nobis Capital",
+  "linkedin": "https://www.linkedin.com/in/i%C3%B1igo-herrero-382806305/",
+  "photo": "inigo-herrero.webp"
+ },
+ {
+  "name": "Juan José Jorganes Torres",
+  "role": "Senior Board Member",
+  "group": "board",
+  "studies": "Law & Bachelor of Business Administration",
+  "occupations": "Renta 4, Endesa",
+  "linkedin": "https://www.linkedin.com/in/juanjos%C3%A9jorganestorres/",
+  "photo": "juan-jose-jorganes-torres.webp"
+ },
+ {
+  "name": "Nicolás Ruiz Boyra",
+  "role": "Senior Board Member",
+  "group": "board",
+  "studies": "Bachelor of Business Administration & Business Analytics",
+  "occupations": "PJT Partners, NK5",
+  "linkedin": "https://www.linkedin.com/in/nicolasruizboyra/",
+  "photo": "nicolas-ruiz-boyra.webp"
+ },
+ {
+  "name": "Alejandro Modroño Vara",
+  "role": "Junior Board Member",
+  "group": "board",
+  "studies": "Bachelor of Science in Telecommunications Engineering & Business Analytics",
+  "occupations": "Acciona, Esker Ibérica, SureService S.A.",
+  "linkedin": "https://www.linkedin.com/in/amodrono",
+  "photo": "alejandro-modrono-vara.webp"
+ },
+ {
+  "name": "Lola García-Guzmán Ruiz",
+  "role": "Head of Events",
+  "group": "board",
+  "studies": "Bachelor of Business Administration & Business Analytics",
+  "occupations": "Namib Investments",
+  "linkedin": "https://www.linkedin.com/in/lola-garc%C3%ADa-guzm%C3%A1n-ruiz/",
+  "photo": "lola-garcia-guzman-ruiz.webp"
+ },
+ {
+  "name": "Miguel Millet Ruiz",
+  "role": "Head of Social Media",
+  "group": "board",
+  "studies": "Law & Bachelor of Business Administration",
+  "occupations": "Kearney, Crédit Agricole CIB",
+  "linkedin": "https://www.linkedin.com/in/miguelmillet/",
+  "photo": "miguel-millet-ruiz.webp"
+ },
+ {
+  "name": "Salma El Hammoud",
+  "role": "Board Member",
+  "group": "board",
+  "studies": "",
+  "occupations": "",
+  "linkedin": "",
+  "photo": ""
+ },
+ {
+  "name": "Alfonso Guzmán de Lázaro",
+  "role": "Board Member",
+  "group": "board",
+  "studies": "",
+  "occupations": "",
+  "linkedin": "",
+  "photo": ""
+ },
+ {
+  "name": "Juan Pablo de la Guardia",
+  "role": "Board Member",
+  "group": "board",
+  "studies": "",
+  "occupations": "",
+  "linkedin": "",
+  "photo": ""
+ }
+]

@@ -1,0 +1,27 @@
+# Lives on the server at ~/cic-deploy/docker-compose.yml next to a .env (see .env.example).
+# The image comes from the Gitea registry; nothing is built on the server.
+services:
+  cic-web:
+    image: git.sureservice.es/amodrono/comillas-investment-club-website:latest
+    container_name: cic-web
+    restart: unless-stopped
+    ports:
+      - "1338:3000"
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - cic_media:/app/public/media
+    networks:
+      - postgres-network
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  cic_media:
+    name: cic_media
+
+networks:
+  postgres-network:
+    external: true
