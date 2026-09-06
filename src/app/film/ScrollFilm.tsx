@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { clips, driftAt, layout, sample, scrollOrder, type Sample, type Segment, type Tier } from './clips';
+import { createChoreography, needsChoreography } from './choreography';
 import { FRAGMENT, VERTEX } from './shaders';
 
 // A scroll-scrubbed film: several frame sequences composited on one WebGL canvas.
@@ -70,12 +71,26 @@ export default function ScrollFilm() {
     const canvas = ref.current;
     const section = canvas?.closest('.campus-sequence');
     if (!canvas || !section) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Browsers without CSS scroll-driven animations get the same caption choreography from here.
+    const choreograph = needsChoreography() && !preference.matches ? createChoreography(section) : null;
+    const journey = () => {
+      const rect = section.getBoundingClientRect();
+      return Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)));
+    };
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
     if (!gl) {
       canvas.hidden = true; // the poster underneath stays visible
-      return;
+      if (!choreograph) return;
+      const pose = () => choreograph(journey());
+      pose();
+      window.addEventListener('scroll', pose, { passive: true });
+      window.addEventListener('resize', pose);
+      return () => {
+        window.removeEventListener('scroll', pose);
+        window.removeEventListener('resize', pose);
+      };
     }
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const tier: Tier = window.matchMedia('(max-width: 820px)').matches ? 'sd' : 'hd';
     const segments: Segment[] = layout(clips);
     const frames = new Map<string, HTMLImageElement>();
@@ -204,8 +219,8 @@ export default function ScrollFilm() {
     const update = () => {
       if (preference.matches) return;
       const rect = section.getBoundingClientRect();
-      const distance = Math.max(1, rect.height - window.innerHeight);
-      progress = Math.min(1, Math.max(0, -rect.top / distance));
+      progress = journey();
+      choreograph?.(progress);
       if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
       requestDraw();
       pump();

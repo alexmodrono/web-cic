@@ -9,7 +9,7 @@ Section-by-section motion for the landing page, in the spirit of oryzo.ai and pe
   
 - **Reduced motion is a full experience.** With `prefers-reduced-motion: reduce`, films are replaced by their poster, panels are static, and content is simply visible. Nothing depends on motion to be understood.
   
-- **Progressive enhancement.** All scroll-driven CSS sits inside `@supports (animation-timeline: view())`. Browsers without it fall back to the existing IntersectionObserver reveal.
+- **Progressive enhancement.** Section motion sits inside `@supports (animation-timeline: view())` with an IntersectionObserver reveal as the fallback. The pinned film's caption choreography has a JavaScript twin in `src/app/film/choreography.ts` with the same ranges, used wherever CSS scroll-driven animations are missing, which covers iPhones before iOS 26 and Firefox.
   
 ## Techniques used
 | Technique | How | Cost |

@@ -1,4 +1,4 @@
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook } from 'payload';
 
 // Every published change refreshes the landing page. Seeding passes
@@ -6,6 +6,8 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterC
 const refresh = (context: Record<string, unknown>) => {
   if (context?.disableRevalidate) return;
   try {
+    // Drop the cached content immediately so the next request renders the new version.
+    revalidateTag('content', { expire: 0 });
     revalidatePath('/');
   } catch {
     // Outside a Next.js request there is nothing to revalidate.

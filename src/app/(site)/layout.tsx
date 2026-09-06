@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
-import config from '@payload-config';
-import { getPayload } from 'payload';
 import { siteUrl } from '@/site-url';
+import { getContent } from './content';
 import '../globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const payload = await getPayload({ config });
-  const settings = await payload.findGlobal({ slug: 'settings' });
+  const { settings } = await getContent();
   const title = settings.metaTitle;
   const description = settings.metaDescription;
   const image = { url: '/images/campus-poster.jpg', width: 1280, height: 720, alt: 'Universidad Pontificia Comillas, Madrid' };
