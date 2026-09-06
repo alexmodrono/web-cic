@@ -38,8 +38,10 @@ export default buildConfig({
   globals: [Hero, About, WhatWeDo, Fund, Beyond, Careers, PeopleSection, Contact, Settings],
   db,
   graphQL: { disable: true },
-  // The public origin, so admin requests pass CSRF checks when the site is served from an IP or a new domain.
-  ...(siteUrl ? { serverURL: siteUrl, cors: [siteUrl], csrf: [siteUrl] } : {}),
+  // On HTTPS the public origin enables Payload's CSRF allowlist for cookie auth. Over plain HTTP that
+  // allowlist cannot work: browsers omit the Sec-Fetch-Site header on insecure origins, so every request
+  // after login would be treated as unauthenticated. Leave it unset until the site has a TLS domain.
+  ...(siteUrl.startsWith('https://') ? { serverURL: siteUrl, cors: [siteUrl], csrf: [siteUrl] } : {}),
   secret: process.env.PAYLOAD_SECRET ?? '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   // Uploaded images go to Vercel Blob when a token is configured; otherwise to public/media on disk.

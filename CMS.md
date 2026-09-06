@@ -65,7 +65,7 @@ The site is served from the club's server at http://91.134.56.104:1338 by Docker
 
 **After a fresh deploy with an empty database.** Run the seed once inside the container to load the copy and images: `docker compose exec cic-web npm run seed`. Then open `/admin` and create the first account, which becomes the admin.
 
-**Moving to a domain later.** Set `SITE_URL` to the new origin in `~/cic-deploy/.env`, put Caddy or nginx in front of port 1338 with HTTPS, and restart the container.
+**Moving to a domain later.** Set `SITE_URL` to the new HTTPS origin in `~/cic-deploy/.env`, put Caddy or nginx in front of port 1338 with TLS, and restart the container. With an HTTPS origin Payload also turns on its CSRF allowlist for the admin cookie; over plain HTTP that allowlist is deliberately left off because browsers cannot satisfy it.
 
 ## Changing the schema
 
