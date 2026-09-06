@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: '/' },
     openGraph: { type: 'website', url: '/', siteName: 'Comillas Investment Club', title, description, locale: 'en_GB', images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
-    robots: { index: true, follow: true },
+    robots: process.env.SITE_NOINDEX === '1' ? { index: false, follow: false } : { index: true, follow: true },
   };
 }
 

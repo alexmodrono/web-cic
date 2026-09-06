@@ -65,6 +65,8 @@ The site is served from the club's server at http://91.134.56.104:1338 by Docker
 
 **After a fresh deploy with an empty database.** Run the seed once inside the container to load the copy and images: `docker compose exec cic-web npm run seed`. Then open `/admin` and create the first account, which becomes the admin.
 
+**Staging.** A second stack runs at http://91.134.56.104:1339 from the `staging` branch, with its own database (`cic_staging`), media volume and admin accounts, and tells search engines not to index it. To preview a change before it goes live, push it to `staging` (for example `git push origin main:staging`), check it there, then merge to `main`. Content edited in the staging admin stays in staging; it is a rehearsal space, not a source. Its folder on the server is `~/cic-staging`.
+
 **Moving to a domain later.** Set `SITE_URL` to the new HTTPS origin in `~/cic-deploy/.env`, put Caddy or nginx in front of port 1338 with TLS, and restart the container. With an HTTPS origin Payload also turns on its CSRF allowlist for the admin cookie; over plain HTTP that allowlist is deliberately left off because browsers cannot satisfy it.
 
 ## Changing the schema

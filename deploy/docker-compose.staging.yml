@@ -1,0 +1,28 @@
+# Staging stack. Lives on the server at ~/cic-staging/docker-compose.yml next to its own .env.
+# Deployed from the `staging` branch; same image build, tagged :staging; own database and media.
+services:
+  cic-staging:
+    image: git.sureservice.es/amodrono/comillas-investment-club-website:staging
+    container_name: cic-staging
+    restart: unless-stopped
+    ports:
+      - "1339:3000"
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+      - SITE_NOINDEX=1
+    volumes:
+      - cic_staging_media:/app/public/media
+    networks:
+      - postgres-network
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  cic_staging_media:
+    name: cic_staging_media
+
+networks:
+  postgres-network:
+    external: true

@@ -110,3 +110,4 @@ flowchart LR
 2. Done: WebP frame tiers for both clips; sources moved out of `public`.
   
 3. Decide on the optional fund ambient moment after seeing the CSS pass in context.
+4. Smoother handovers: generate one departing clip per junction still in `source/junctions/` (instructions in its README), run `scripts/extract-frames.sh` on each result, and add the printed entry to the clip manifest. Match cuts replace the current wipe and zoom-through where the joins are exact; the transitions remain available for the rest.

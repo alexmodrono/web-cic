@@ -1,8 +1,10 @@
 name: Build and deploy
 
+# main    -> image :latest  -> production at ~/cic-deploy  (port 1338)
+# staging -> image :staging -> staging at ~/cic-staging    (port 1339, noindex)
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
 
 jobs:
   build:
@@ -19,9 +21,10 @@ jobs:
           DOCKER_BUILDKIT: "1"
         run: |
           IMAGE=$(echo "git.sureservice.es/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          docker build --pull -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+          TAG=$([ "${{ github.ref_name }}" = "main" ] && echo latest || echo "${{ github.ref_name }}")
+          docker build --pull -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:$TAG" .
           docker push "$IMAGE:${{ github.sha }}"
-          docker push "$IMAGE:latest"
+          docker push "$IMAGE:$TAG"
 
   deploy:
     name: Pull the image and restart the site
@@ -31,11 +34,12 @@ jobs:
       - name: Deploy
         run: |
           set -e
-          cd /home/alexmodrono/cic-deploy
+          if [ "${{ github.ref_name }}" = "main" ]; then DIR=/home/alexmodrono/cic-deploy; NAME=cic-web; else DIR=/home/alexmodrono/cic-staging; NAME=cic-staging; fi
+          cd "$DIR"
           echo "${{ secrets.REGISTRY_TOKEN }}" | docker login git.sureservice.es -u "${{ secrets.REGISTRY_USER }}" --password-stdin
           docker compose pull
           # The container is recreated on every deploy; data lives in volumes and Postgres.
-          docker rm -f cic-web >/dev/null 2>&1 || true
+          docker rm -f "$NAME" >/dev/null 2>&1 || true
           docker compose up -d --remove-orphans
           docker image prune -f >/dev/null
           docker compose ps

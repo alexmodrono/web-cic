@@ -6,6 +6,8 @@ import { siteUrl } from '@/site-url';
 export const dynamic = 'force-dynamic';
 
 export default function robots(): MetadataRoute.Robots {
+  // Staging and previews set SITE_NOINDEX=1 so search engines only ever see production.
+  if (process.env.SITE_NOINDEX === '1') return { rules: [{ userAgent: '*', disallow: '/' }] };
   return {
     rules: [{ userAgent: '*', allow: ['/', '/api/media/file/'], disallow: ['/admin', '/api/'] }],
     sitemap: `${siteUrl()}/sitemap.xml`,

@@ -33,3 +33,7 @@ Payload CMS 3.88 is embedded in the Next.js app. Accounts are created by admins 
 ## Alumni logo slider (6 September 2026)
 
 The careers section shows a continuously scrolling slider of destination logos, edited under Page sections → Careers and alumni → Firms in the admin (name, SVG logo, optional link). Logos render in one tone and in colour on hover; with reduced motion the slider becomes a static wrapped row. Source files are kept in `source/logos/`. Eleven wordmarks were taken from Wikimedia Commons, each filed there as public domain (simple text or geometry below the threshold of originality): J.P. Morgan, BlackRock, Blackstone, Goldman Sachs, Acciona, McKinsey & Company, Silver Lake, BBVA, Santander, Harvard University and MIT. The HappyRobot wordmark was extracted from happyrobot.ai. All remain trademarks of their owners; their use here signals alumni destinations, not endorsement, and each firm's brand guidelines apply. The exact Commons file names are recorded in `source/logos/sources.json`.
+
+## Staging and film tooling (6 September 2026)
+
+A staging stack (port 1339, `staging` branch, database `cic_staging`, noindex) mirrors production for previews. `scripts/extract-frames.sh` converts a finished clip into the hd/sd WebP tiers, and `source/junctions/` holds the exact stills to seed departing clips in Flow so handovers become match cuts.
