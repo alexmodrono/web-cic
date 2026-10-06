@@ -13,22 +13,28 @@
     "migrate": "payload migrate",
     "migrate:create": "payload migrate:create",
     "seed": "payload run src/seed.ts",
-    "build:prod": "payload migrate && next build"
+    "build:prod": "payload migrate && next build",
+    "content:update": "payload run src/update-content.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.88.0",
     "@payloadcms/db-sqlite": "^3.88.0",
     "@payloadcms/next": "^3.88.0",
     "@payloadcms/storage-vercel-blob": "^3.88.0",
+    "echarts": "^6.1.0",
     "graphql": "^16.14.2",
+    "motion": "^14.0.0",
     "next": "16.3.4",
     "payload": "^3.88.0",
+    "qrcode": "^1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "react-is": "19.2.8",
     "sharp": "^0.35.4"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

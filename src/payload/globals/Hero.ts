@@ -1,8 +1,8 @@
 import type { GlobalConfig } from 'payload';
-import { canWriteContent, publishedOrStaff } from '../access';
+import { isEditor, publishedOrStaff } from '../access';
 import { headingFields } from '../fields';
 import { revalidateGlobal } from '../revalidate';
-const base: Pick<GlobalConfig, 'versions' | 'access' | 'hooks'> = { versions: { drafts: true }, access: { read: publishedOrStaff, update: canWriteContent }, hooks: { afterChange: [revalidateGlobal] } };
+const base: Pick<GlobalConfig, 'versions' | 'access' | 'hooks'> = { versions: { drafts: true }, access: { read: publishedOrStaff, update: isEditor }, hooks: { afterChange: [revalidateGlobal] } };
 
 export const Hero: GlobalConfig = {
   slug: 'hero',

@@ -1,22 +1,23 @@
 # Editing the website
 
-The landing page is edited at **/admin** on the live site. Sign in with the email and password an admin gave you. Nothing here needs technical knowledge.
+The website is edited at **/admin** on the live site. Sign in with the email and password an admin gave you. Nothing here needs technical knowledge.
 
 ## Roles
 
 | Role | Can do |
 | --- | --- |
-| Admin | Everything below, plus invite and remove people, change roles, and edit Site settings (contact email, social links, footer, search text). |
-| Editor | Edit and publish every section, programme, event and board member. Upload images. |
-| Contributor | Edit and save drafts of programmes, events and board members. An editor or admin publishes them. |
+| Admin | Everything below, plus invite and remove people, change roles, and edit Site settings (contact email, social links, WhatsApp link, footer, search text) and the Legal pages. |
+| Editor | Edit and publish every page section, programme, event and profile, and manage Companies & universities. Upload images. |
+| Contributor | Edit and save drafts of programmes, events and profiles, and upload images for them. An editor or admin publishes them. Page sections, Companies & universities and Administration are read-only. |
 
 There is no public sign-up. An admin creates an account under **Administration → Users**, and the person signs in with the password they were given and changes it under their profile. When the board changes, the outgoing admin promotes the new one and demotes themselves.
 
 ## Where things live
 
-- **Page sections** (left menu): one entry per part of the page, in page order. Hero, The club, What we do, The investment fund, Beyond the classroom, Careers and alumni, The people, Your next move.
-- **Content**: lists that come in rows. Programmes, Events, People, Media. Drag rows to reorder them. A person has a name, role, group (presidency in the large row, executive board in the grid below it), portrait, studies, occupations and a LinkedIn link. Someone without a portrait shows their initials. Studies and occupations are stored for future use and not shown on the page yet.
-- **Administration**: Users and Site settings. Admins only.
+- **Page sections** (left menu): one entry per part of the homepage, numbered in page order: 1. Hero, 2. The club, 3. What we do, 4. The investment fund, 5. Our history, 6. Upcoming events, 7. The people, 8. Careers and alumni, 9. Your next move. Every heading, paragraph, label and link text on the homepage is edited there; the lists inside sections (programmes, events, profiles, logos) come from **Content**. Small labels that start empty (such as the line above the programmes heading) fill themselves in automatically until you type one. **Events page intro** holds the lead line of the Events page.
+- **Footer**: the tagline, location, email, the three column headings, the short invitation and the legal line are edited in **Administration → Site settings** (admins only). **Social links** there is a list: add a row per account, choose the platform (LinkedIn, Instagram, X, YouTube, TikTok, Facebook, Threads, Spotify, or Other with a name such as Substack), paste its full `https://` link, and drag rows to set the order of the footer icons. Other links show a globe icon. An empty list hides the icons. On the homepage the contact section leads straight into the footer, which carries the email address and social links. **Administration → Legal pages** holds the legal notice and privacy policy: each page, and its link in the footer's cream base, appears only once its text is filled in. Separate paragraphs with a blank line and start a line with `## ` for a heading. Have the board approve the wording before publishing. Site settings also holds the footer's **address** and **map link** (the address opens Google Maps by default), the **Write to us** form's heading, text and topics (each topic has a label and the subject line of the drafted email; leave the list empty for the standard topics), and the **WhatsApp invite link**. The form only opens the visitor's own mail app with a drafted email; nothing is sent to or stored by the site. The WhatsApp card, with a QR code on larger screens and a button on phones, appears once the link is filled in. Anyone can join a group through a published link, and every group member can see the others' phone numbers, so prefer a WhatsApp channel or a community announcements group. The page links in the footer follow the site's pages. The campus illustration is `public/images/campus-illustration.svg`, prepared from `source/illustrations/campus.svg` with `node scripts/prepare-campus-illustration.mjs`.
+- **Content**: lists that come in rows. Programmes, Events, Members & alumni, Companies & universities, Media. Drag rows to reorder them. Each profile has a profile type (board or alumni), name, position, studies, previous companies, LinkedIn link, portrait and a Destacado checkbox. Write exchange universities into the studies line, for example *BBA ’28 · Wharton / SMU*. Previous companies are chosen from **Companies & universities**, a single logo library: add a company there once (name, type, logo and optional website), then pick it on any profile, or, as an editor, create it straight from the profile's picker. University entries in the library are for the alumni logo slider. Drag the chosen entries to set their order. Editing a logo in the library updates every profile that uses it, and deleting an entry removes it from them. The alumni logo slider under Careers picks from the same library. Entries without a logo show their name on profiles and are left out of the slider. Someone without a portrait shows their initials. Major / studies and previous companies appear on the dedicated Members page.
+- **Administration**: Users, Site settings and Legal pages. Admins only.
 
 ## Drafts and publishing
 
@@ -24,11 +25,15 @@ Every section and every row has **Save draft** and **Publish**. A draft is only 
 
 ## Length limits
 
-The club text and the programme list sit on top of the campus film and must fit one phone screen. The fields refuse text longer than their limit, and the limit is written under each field. Headings have an upright part and an italic last line; press Enter in the upright part to break the line where you want it.
+The club text sits on top of the campus film. The ways to join (Membership, Analyst Programme, Associate Programme) sit over the auditorium film on desktop, side by side, and follow the footage on compact screens. The heading, introduction and button label are edited under What we do; the rows are edited under Content → Programmes. Each row has a title, who it is for, one sentence on what members do and the selection steps, one per line, which the site joins with arrows. The fields refuse text longer than their limit, and the limit is written under each field. Headings have an upright part and an italic last line; press Enter in the upright part to break the line where you want it.
 
 ## Logos in the careers slider
 
-Under **Page sections → 6. Careers and alumni → Firms**, each row is a name, a logo and an optional website link. Drag rows to reorder. Upload SVG logos where you can; PNGs work but blur on large screens. Logos are shown in a single dark tone and appear in colour when hovered, so the file's own colours do not matter. Keep the list to firms and universities where alumni have actually gone.
+Under **Page sections → 8. Careers and alumni → Firms**, choose entries from **Content → Companies & universities**, where each has a name, a logo and an optional website link. Drag them to reorder. Upload SVG logos where you can; PNGs work but blur on large screens. Logos are shown in a single dark tone and appear in colour when hovered, so the file's own colours do not matter. Keep the list to firms and universities where alumni have actually gone.
+
+The landing page's full-width careers section also previews up to four alumni in smaller portrait cards. Alumni marked **Destacado** come first; remaining places use other alumni in profile order. Their company names are matched to the **Firms** rows to display the uploaded logos in their original colours. Use the same company name in both places. A company without an uploaded logo displays its name.
+
+The **Awards** rows in the same section appear on the separate **History** page (`/history`), with a recognition count in the homepage preview. Keep a year at the end, for example `Best ICADE Business Club, 2025`, or `2nd place · Sora Capital Stock Pitch, 2024`. All awards are shown in the history archive’s recognition list, with their existing year and placing separated for readability. Rows without a trailing year remain visible without an invented date. An empty list hides awards. These club records are separate from the presentation, which contains no awards.
 
 ## Images
 
@@ -79,3 +84,31 @@ DATABASE_URL=postgres://cic:<password>@127.0.0.1:15433/cic npm run migrate:creat
 ```
 
 Commit the new files under `src/migrations`. The container applies them on its next start.
+
+## Landing page, members and events
+
+The landing page keeps the campus film, programme panel, fund, careers and contact sections. Navigation links About, Programmes, Fund and Contact to their homepage sections; Members and Events open dedicated pages. The old section anchors remain available. Numbered section subtitles are no longer displayed; their saved CMS fields are retained for compatibility.
+
+**Members (`/members`)** shows published profiles in the executive board and alumni sections. Each section displays its highlighted profiles first, with larger portraits, followed by the remaining profiles. Check **Destacado** to highlight a board member or alumnus; uncheck it to return them to their regular grid. Each profile appears only once in the directory. The editor order is kept within each group. The homepage previews up to two highlighted board members, four other board members and two highlighted alumni, with links to the full directory. Alumni never appear in the executive board showcase.
+
+To add a member, open **Content → Members & alumni → Create new**, enter **Name**, **Position**, **Major / studies**, add rows under **Previous companies**, and fill in **LinkedIn link** and **Photo** when available. Choose their **Profile type**, set **Destacado** if desired, and publish. Companies remain separate editable rows in Payload and display inline on the website, separated by middle dots and wrapping naturally on phones. Existing company text is automatically presented as editable company rows; deleting all rows also clears the old value.
+
+To add an alumnus, open **Content → Members & alumni → Create new**, choose **Profile type → Alumni**, fill in their name, studies (including graduation year if known), companies, portrait and optional LinkedIn link, then publish. Check **Destacado** to place them in **Featured alumni** on the Members page and make them eligible for the homepage showcase. The homepage shows the first two highlighted alumni in the editor order; all highlighted alumni appear in the directory. Saving a draft does not add a public profile. Existing alumni can be highlighted by editing the same checkbox. If no alumni are highlighted, the homepage keeps the directory link without an empty showcase.
+
+To add an event, open **Content → Events → Create new**, enter **Title**, **Brief description**, **Event date**, **LinkedIn link** and **Picture**, then publish. Category and archive year are optional. The LinkedIn link appears on the event card when provided. No upcoming/past toggle is needed.
+
+**Events (`/events`)** shows upcoming events first, ordered soonest first, then All events with upcoming, past, year-only and undated entries. All events is ordered newest first, with undated entries last. A confirmed Date controls the calendar and whether an event is upcoming (including today, in Madrid time). Set Year when an exact date is unknown; Date takes precedence when both are filled. Undated events never appear as upcoming. The calendar dots mark confirmed event dates; selecting a day filters All events, while upcoming events remain visible. Clear the filter to return to the complete history. The arrows browse months; Today returns to the current month and clears the filter.
+
+The homepage shows the next three confirmed upcoming events, with a link to the full events page. When none are scheduled, it displays a message that dates will be announced soon. Publishing changes in Payload refreshes the homepage and both dedicated pages. No separate copy of an event or member is needed.
+
+The **2026–27 presentation** supplies the 13-person board and eight alumni profiles, including education, company names and missing portraits. Existing profile links and higher-resolution portraits are retained. Previous board members absent from the new roster remain in Payload as drafts; they are not automatically labelled alumni. New co-president profiles start with Destacado checked; existing editor choices are preserved.
+
+**Page sections → The club → Membership history** controls the bar chart on the **History** page (`/history`) and the homepage preview (`/#history`). Keep entries in chronological order. Both use the Evil Charts ECharts bar component, with a zero baseline and separate bars for each snapshot. The full chart labels the totals; hover or tap shows the change in members from the previous snapshot. An expandable, keyboard-accessible table preserves every count and comparison, including when JavaScript is unavailable. The charts are static (no entrance animation). The presentation records 15 members in 2019 and 1,417 in September 2026, with separate 2026 and September 2026 snapshots. These are editorial totals, not a count of public profiles or investment returns.
+
+The History archive has three editorial chapters: the founding and early growth (2019–23), competitions and industry events (2024–25), and the fund and community in the 2026–27 presentation. The chapter copy is maintained in `src/app/(site)/ClubHistory.tsx`, while counts and the recognition list remain CMS-driven. The founding account comes from slide 4; the fund overview comes from slides 5, 8 and 9 and does not imply a launch date. Event details come from the existing club records in `src/seed.ts`. Photographs are existing club assets and are captioned as archive material without assigning an unconfirmed date.
+
+Three event announcements have been imported. Juan Flames / BME has a confirmed date of **28 September 2026**. The banking series has only **September 2026** and McKinsey × CIC only **October 2026**. Their month is in the category and description; their exact dates remain empty. They appear under All events until an editor supplies an exact date, at which point the upcoming logic and calendar apply automatically. Missing individual LinkedIn URLs remain blank. Higher-resolution versions of the presentation’s small portraits can be uploaded later.
+
+The pending September migrations add the new fields, commit the alumni group, then import the presentation once on deployment. Source notes and extracted assets are in `source/presentation-2026/`. Fresh installations receive the same content from `npm run seed`. Existing local SQLite installations can apply it with `npm run content:update`, then restart the dev server to refresh cached content. This deliberately reapplies the presentation’s editorial text and roster fields and is not a routine seed step. Rerunning does not duplicate people, events or media. Prior text remains in Payload Versions. Schema rollback preserves editorial text but removes the new history field and maps alumni back to board; restore content separately from Versions or a database backup if required.
+
+The social links migration (`20261006_131927_social_links`) moves the saved LinkedIn and Instagram addresses into the new **Social links** list, so the footer keeps its icons. Rolling it back restores the first LinkedIn and Instagram rows; rows for other platforms are dropped.

@@ -9,15 +9,19 @@ import { Media } from './payload/collections/Media';
 import { Programmes } from './payload/collections/Programmes';
 import { Events } from './payload/collections/Events';
 import { People } from './payload/collections/People';
+import { Organisations } from './payload/collections/Organisations';
 import { Hero } from './payload/globals/Hero';
 import { About } from './payload/globals/About';
 import { WhatWeDo } from './payload/globals/WhatWeDo';
 import { Fund } from './payload/globals/Fund';
 import { Beyond } from './payload/globals/Beyond';
 import { Careers } from './payload/globals/Careers';
+import { HistorySection } from './payload/globals/HistorySection';
+import { EventsSection } from './payload/globals/EventsSection';
 import { PeopleSection } from './payload/globals/PeopleSection';
 import { Contact } from './payload/globals/Contact';
 import { Settings } from './payload/globals/Settings';
+import { Legal } from './payload/globals/Legal';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteUrl = (process.env.SITE_URL ?? '').replace(/\/$/, '');
@@ -31,11 +35,13 @@ const db = databaseUrl.startsWith('postgres')
 export default buildConfig({
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · Comillas Investment Club' },
+    meta: { titleSuffix: ' · Comillas Investment Club', icons: [{ rel: 'icon', url: '/favicon.ico' }] },
+    // The club crest replaces Payload's own logo on the sign-in page and in the navigation.
+    components: { graphics: { Logo: '/payload/admin/Logo#Logo', Icon: '/payload/admin/Logo#Icon' } },
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Programmes, Events, People, Media, Users],
-  globals: [Hero, About, WhatWeDo, Fund, Beyond, Careers, PeopleSection, Contact, Settings],
+  collections: [Programmes, Events, People, Organisations, Media, Users],
+  globals: [Hero, About, WhatWeDo, Fund, HistorySection, EventsSection, PeopleSection, Careers, Contact, Settings, Legal, Beyond],
   db,
   graphQL: { disable: true },
   // On HTTPS the public origin enables Payload's CSRF allowlist for cookie auth. Over plain HTTP that

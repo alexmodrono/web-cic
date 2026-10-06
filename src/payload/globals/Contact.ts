@@ -1,12 +1,12 @@
 import type { GlobalConfig } from 'payload';
-import { canWriteContent, publishedOrStaff } from '../access';
+import { isEditor, publishedOrStaff } from '../access';
 import { headingFields, sectionLabel } from '../fields';
 import { revalidateGlobal } from '../revalidate';
-const base: Pick<GlobalConfig, 'versions' | 'access' | 'hooks'> = { versions: { drafts: true }, access: { read: publishedOrStaff, update: canWriteContent }, hooks: { afterChange: [revalidateGlobal] } };
+const base: Pick<GlobalConfig, 'versions' | 'access' | 'hooks'> = { versions: { drafts: true }, access: { read: publishedOrStaff, update: isEditor }, hooks: { afterChange: [revalidateGlobal] } };
 
 export const Contact: GlobalConfig = {
   slug: 'contact',
-  label: '8. Your next move',
+  label: '9. Your next move',
   admin: { group: 'Page sections', description: 'The closing panel. The email address itself lives in Site settings.' },
   ...base,
   fields: [

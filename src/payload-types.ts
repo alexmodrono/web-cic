@@ -70,6 +70,7 @@ export interface Config {
     programmes: Programme;
     events: Event;
     people: Person;
+    organisations: Organisation;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -82,6 +83,7 @@ export interface Config {
     programmes: ProgrammesSelect<false> | ProgrammesSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
+    organisations: OrganisationsSelect<false> | OrganisationsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -98,22 +100,28 @@ export interface Config {
     about: About;
     'what-we-do': WhatWeDo;
     fund: Fund;
-    beyond: Beyond;
-    careers: Career;
+    'history-section': HistorySection;
+    'events-section': EventsSection;
     'people-section': PeopleSection;
+    careers: Career;
     contact: Contact;
     settings: Setting;
+    legal: Legal;
+    beyond: Beyond;
   };
   globalsSelect: {
     hero: HeroSelect<false> | HeroSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
     'what-we-do': WhatWeDoSelect<false> | WhatWeDoSelect<true>;
     fund: FundSelect<false> | FundSelect<true>;
-    beyond: BeyondSelect<false> | BeyondSelect<true>;
-    careers: CareersSelect<false> | CareersSelect<true>;
+    'history-section': HistorySectionSelect<false> | HistorySectionSelect<true>;
+    'events-section': EventsSectionSelect<false> | EventsSectionSelect<true>;
     'people-section': PeopleSectionSelect<false> | PeopleSectionSelect<true>;
+    careers: CareersSelect<false> | CareersSelect<true>;
     contact: ContactSelect<false> | ContactSelect<true>;
     settings: SettingsSelect<false> | SettingsSelect<true>;
+    legal: LegalSelect<false> | LegalSelect<true>;
+    beyond: BeyondSelect<false> | BeyondSelect<true>;
   };
   locale: null;
   widgets: {
@@ -144,7 +152,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * The programme list on the film. Drag rows to reorder. Keep descriptions short: they sit over the video on phones.
+ * Ways to join, shown as numbered rows in the blue panel. Drag rows to reorder.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "programmes".
@@ -153,27 +161,29 @@ export interface Programme {
   id: number;
   _order?: string | null;
   /**
-   * Example: Analyst programme.
+   * Example: Analyst Programme.
    */
   title: string;
   /**
-   * One line shown when the programme is opened. Example: Build your foundations.
+   * Who it is for, in one line. Example: Every Comillas student.
    */
-  summary: string;
+  audience: string;
   /**
-   * Two or three sentences at most.
+   * What members do, in one sentence.
    */
   description: string;
   /**
-   * Separate with a middle dot. Example: Accounting · Valuation · Stock pitches
+   * How to join. One step per line; the steps are joined with arrows.
    */
+  selection: string;
+  summary?: string | null;
   tags?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Cards in "Beyond the classroom". The first three published events are shown, in this order.
+ * Add an event and publish it to show it on /events. Upcoming events are determined automatically from the event date (Madrid time) and also appear on the homepage.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
@@ -182,12 +192,24 @@ export interface Event {
   id: number;
   _order?: string | null;
   title: string;
-  /**
-   * Category and date in caps. Example: PRIVATE EQUITY / APRIL 2025
-   */
-  tag: string;
   text: string;
+  /**
+   * Today and future dates appear as upcoming automatically. Leave blank when the exact date is unknown or still to be confirmed; explain the known month in the description.
+   */
+  date?: string | null;
+  /**
+   * Link to the event announcement or post on LinkedIn.
+   */
+  linkedin?: string | null;
   image: number | Media;
+  /**
+   * Optional short category, such as PRIVATE EQUITY.
+   */
+  tag?: string | null;
+  /**
+   * For historical events with no exact date. A confirmed Event date takes precedence.
+   */
+  year?: number | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -217,7 +239,7 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * The presidency shows portraits; the wider board is a list of names. Drag to reorder.
+ * Add board members and alumni here. Choose the profile type, fill in their details and publish. Destacado includes a profile in its homepage showcase and gives it a larger portrait in its own section on the Members page. Drag to set the order.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "people".
@@ -225,31 +247,62 @@ export interface Media {
 export interface Person {
   id: number;
   _order?: string | null;
+  /**
+   * Choose Alumni for former members. Their profiles appear in the alumni section, separate from the current board.
+   */
+  group: 'presidency' | 'board' | 'alumni';
   name: string;
   /**
-   * Shown under presidency portraits. Example: Co-Vice President.
+   * Club position or, for alumni, an optional professional role.
    */
   role?: string | null;
-  group: 'presidency' | 'board';
   /**
-   * Portrait, at least 800px tall. Shown for the presidency.
-   */
-  photo?: (number | null) | Media;
-  /**
-   * Current studies. Example: Bachelor of Business Administration
+   * Current or completed degree. You can include the graduation year and exchange universities, for example BBA ’28 · Wharton / SMU.
    */
   studies?: string | null;
   /**
-   * Current or previous roles outside the club, one per line.
+   * Choose from Companies & universities, or create a new entry from here. Drag to set the order shown on the profile.
    */
-  occupations?: string | null;
+  companies?: (number | Organisation)[] | null;
   /**
-   * LinkedIn profile URL.
+   * Full LinkedIn profile URL.
    */
   linkedin?: string | null;
+  /**
+   * Highlight this profile with a larger portrait on the Members page. The homepage previews the first two highlighted board members and up to four alumni, prioritising highlighted alumni and filling remaining places in profile order.
+   */
+  featured?: boolean | null;
+  /**
+   * Portrait, at least 800px tall. Shown for every member.
+   */
+  photo?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Logos chosen on member and alumni profiles and in the alumni logo slider. Add an entry once; profiles then pick it from a list. Upload SVG logos where possible. An entry without a logo shows its name.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organisations".
+ */
+export interface Organisation {
+  id: number;
+  /**
+   * Used as the accessible name of the logo, for example J.P. Morgan.
+   */
+  name: string;
+  type: 'company' | 'university';
+  /**
+   * SVG or a transparent PNG. Logos appear in one tone and take their colour on hover.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Optional. The alumni slider links the logo here.
+   */
+  url?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -318,6 +371,10 @@ export interface PayloadLockedDocument {
         value: number | Person;
       } | null)
     | ({
+        relationTo: 'organisations';
+        value: number | Organisation;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -374,8 +431,10 @@ export interface PayloadMigration {
 export interface ProgrammesSelect<T extends boolean = true> {
   _order?: T;
   title?: T;
-  summary?: T;
+  audience?: T;
   description?: T;
+  selection?: T;
+  summary?: T;
   tags?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -388,9 +447,12 @@ export interface ProgrammesSelect<T extends boolean = true> {
 export interface EventsSelect<T extends boolean = true> {
   _order?: T;
   title?: T;
-  tag?: T;
   text?: T;
+  date?: T;
+  linkedin?: T;
   image?: T;
+  tag?: T;
+  year?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -401,16 +463,29 @@ export interface EventsSelect<T extends boolean = true> {
  */
 export interface PeopleSelect<T extends boolean = true> {
   _order?: T;
+  group?: T;
   name?: T;
   role?: T;
-  group?: T;
-  photo?: T;
   studies?: T;
-  occupations?: T;
+  companies?: T;
   linkedin?: T;
+  featured?: T;
+  photo?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organisations_select".
+ */
+export interface OrganisationsSelect<T extends boolean = true> {
+  name?: T;
+  type?: T;
+  logo?: T;
+  url?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -549,7 +624,7 @@ export interface About {
    */
   lead: string;
   /**
-   * Second paragraph. Hidden on phones.
+   * Club history. Also shown on the Members page.
    */
   body: string;
   linkLabel: string;
@@ -560,12 +635,22 @@ export interface About {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Membership totals for the History page and homepage preview. Keep oldest first and include a month when a year has multiple snapshots.
+   */
+  membershipHistory?:
+    | {
+        period: string;
+        members: number;
+        id?: string | null;
+      }[]
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * Rides on the third film clip, next to the programme list. Programmes themselves are edited under Content.
+ * Programme chooser over the auditorium film on desktop, and below it on mobile. Programmes themselves are edited under Content.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "what-we-do".
@@ -585,13 +670,25 @@ export interface WhatWeDo {
    */
   accent: string;
   /**
-   * Two short lines.
+   * Small caps line above the heading. Leave empty to count the programmes automatically, for example THREE WAYS IN.
+   */
+  eyebrow?: string | null;
+  /**
+   * One or two sentences.
    */
   tagline: string;
   /**
-   * Link under each opened programme. It opens an email to the club.
+   * Button below the programmes. It opens the contact section.
    */
   enquireLabel: string;
+  /**
+   * Small caps label before each programme's selection steps.
+   */
+  stepsLabel: string;
+  /**
+   * Link beside the button. It scrolls to the fund.
+   */
+  fundLinkLabel: string;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -634,17 +731,17 @@ export interface Fund {
   createdAt?: string | null;
 }
 /**
- * Heading for the events section. The event cards are edited under Content.
+ * The history introduction and membership chart on the homepage. Membership figures are edited under 2. The club; awards under 8. Careers and alumni.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "beyond".
+ * via the `definition` "history-section".
  */
-export interface Beyond {
+export interface HistorySection {
   id: number;
   /**
    * Small caps line above the heading.
    */
-  label: string;
+  kicker: string;
   /**
    * Upright part of the heading. Press Enter to break a line. Keep to two short lines.
    */
@@ -653,22 +750,31 @@ export interface Beyond {
    * Italic last line of the heading.
    */
   accent: string;
+  text: string;
+  /**
+   * Link to the History page.
+   */
   linkLabel: string;
-  linkUrl: string;
+  /**
+   * Small caps line above the chart.
+   */
+  chartLabel: string;
+  /**
+   * Caption under the number of awards.
+   */
+  awardsLabel: string;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * Heading of the homepage events preview. The next three dated events appear automatically; events themselves are edited under Content → Events.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "careers".
+ * via the `definition` "events-section".
  */
-export interface Career {
+export interface EventsSection {
   id: number;
-  /**
-   * Small caps line above the heading.
-   */
-  label: string;
   /**
    * Upright part of the heading. Press Enter to break a line. Keep to two short lines.
    */
@@ -677,36 +783,15 @@ export interface Career {
    * Italic last line of the heading.
    */
   accent: string;
-  lead: string;
-  body: string;
   /**
-   * Small line above the logo slider.
+   * Link to the Events page.
    */
-  firmsLabel: string;
+  linkLabel: string;
   /**
-   * Logos in the slider, in order. Upload SVG logos where possible; they are shown in one tone and in colour on hover.
+   * Shown when no upcoming event has a date yet.
    */
-  firms?:
-    | {
-        /**
-         * Used as the accessible name of the logo.
-         */
-        name: string;
-        logo: number | Media;
-        /**
-         * Optional link, for example the firm's website.
-         */
-        url?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  recognitionLabel: string;
-  awards?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
+  emptyTitle: string;
+  emptyText: string;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -739,6 +824,66 @@ export interface PeopleSection {
    * Small caps label above the board grid.
    */
   widerLabel: string;
+  /**
+   * Heading above the two highlighted members.
+   */
+  featuredLabel: string;
+  /**
+   * Link to the Members page.
+   */
+  linkLabel: string;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "careers".
+ */
+export interface Career {
+  id: number;
+  /**
+   * Small caps line above the heading.
+   */
+  label: string;
+  /**
+   * Upright part of the heading. Press Enter to break a line. Keep to two short lines.
+   */
+  heading: string;
+  /**
+   * Italic last line of the heading.
+   */
+  accent: string;
+  lead: string;
+  body: string;
+  /**
+   * Heading above the alumni cards.
+   */
+  alumniHeading: string;
+  alumniNote: string;
+  /**
+   * Link to the alumni on the Members page.
+   */
+  alumniLinkLabel: string;
+  /**
+   * Line above the logo slider, here and on the Members page.
+   */
+  moreLabel: string;
+  /**
+   * Small line above the logo slider.
+   */
+  firmsLabel: string;
+  /**
+   * Logos in the slider, in order. Choose from Companies & universities; entries without a logo are skipped.
+   */
+  firms?: (number | Organisation)[] | null;
+  recognitionLabel: string;
+  awards?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -782,13 +927,70 @@ export interface Setting {
    */
   email: string;
   /**
-   * Button in the top navigation.
+   * Join button in the top navigation and the footer.
    */
   joinLabel: string;
-  instagram: string;
-  linkedin: string;
+  /**
+   * Icons in the footer, in this order. Drag to reorder; leave empty to hide them.
+   */
+  socialLinks?:
+    | {
+        platform: 'linkedin' | 'instagram' | 'x' | 'youtube' | 'tiktok' | 'facebook' | 'threads' | 'spotify' | 'other';
+        url: string;
+        /**
+         * Read aloud by screen readers. Required for Other; otherwise the platform name is used.
+         */
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   footerLocation: string;
+  /**
+   * Shown in the footer, one line per row.
+   */
+  address: string;
+  /**
+   * Opened by the address in the footer. Any https map link works.
+   */
+  mapsUrl: string;
+  /**
+   * Heading of the footer's email form.
+   */
+  contactHeading: string;
+  contactText: string;
+  /**
+   * Topics in the footer's email form. The subject line is used in the drafted email. Leave empty to use the standard topics.
+   */
+  contactTopics?:
+    | {
+        label: string;
+        subject: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave empty to hide the WhatsApp card. A group link published here lets anyone join, and in a WhatsApp group every member sees the others' phone numbers. A WhatsApp channel, or a community with an announcements group, avoids that.
+   */
+  whatsappUrl?: string | null;
+  whatsappHeading: string;
+  whatsappText: string;
   footerTagline: string;
+  /**
+   * Footer column heading above the page links.
+   */
+  footerExploreLabel: string;
+  /**
+   * Footer column heading above the links into the homepage.
+   */
+  footerClubLabel: string;
+  /**
+   * Footer column heading above the invitation.
+   */
+  footerJoinHeading: string;
+  /**
+   * Short italic invitation above the join button in the footer.
+   */
+  footerJoinText: string;
   /**
    * Shown after the © year in the footer.
    */
@@ -801,6 +1003,53 @@ export interface Setting {
    * Search result description.
    */
   metaDescription: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Legal notice and privacy policy. Admins only. Each page and its footer link appear once its text is filled in.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal".
+ */
+export interface Legal {
+  id: number;
+  legalNoticeTitle: string;
+  /**
+   * Shown at /legal-notice. Leave empty to hide the page and its footer link. Separate paragraphs with a blank line; start a line with "## " for a heading.
+   */
+  legalNotice?: string | null;
+  privacyTitle: string;
+  /**
+   * Shown at /privacy. Leave empty to hide the page and its footer link. Separate paragraphs with a blank line; start a line with "## " for a heading.
+   */
+  privacy?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The lead line at the top of the Events page: the heading and its italic ending, shown on one line. The other fields are no longer displayed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beyond".
+ */
+export interface Beyond {
+  id: number;
+  /**
+   * Small caps line above the heading.
+   */
+  label: string;
+  /**
+   * Upright part of the heading. Press Enter to break a line. Keep to two short lines.
+   */
+  heading: string;
+  /**
+   * Italic last line of the heading.
+   */
+  accent: string;
+  linkLabel: string;
+  linkUrl: string;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -841,6 +1090,13 @@ export interface AboutSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  membershipHistory?:
+    | T
+    | {
+        period?: T;
+        members?: T;
+        id?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -854,8 +1110,11 @@ export interface WhatWeDoSelect<T extends boolean = true> {
   label?: T;
   heading?: T;
   accent?: T;
+  eyebrow?: T;
   tagline?: T;
   enquireLabel?: T;
+  stepsLabel?: T;
+  fundLinkLabel?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -888,14 +1147,16 @@ export interface FundSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "beyond_select".
+ * via the `definition` "history-section_select".
  */
-export interface BeyondSelect<T extends boolean = true> {
-  label?: T;
+export interface HistorySectionSelect<T extends boolean = true> {
+  kicker?: T;
   heading?: T;
   accent?: T;
+  text?: T;
   linkLabel?: T;
-  linkUrl?: T;
+  chartLabel?: T;
+  awardsLabel?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -903,30 +1164,14 @@ export interface BeyondSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "careers_select".
+ * via the `definition` "events-section_select".
  */
-export interface CareersSelect<T extends boolean = true> {
-  label?: T;
+export interface EventsSectionSelect<T extends boolean = true> {
   heading?: T;
   accent?: T;
-  lead?: T;
-  body?: T;
-  firmsLabel?: T;
-  firms?:
-    | T
-    | {
-        name?: T;
-        logo?: T;
-        url?: T;
-        id?: T;
-      };
-  recognitionLabel?: T;
-  awards?:
-    | T
-    | {
-        text?: T;
-        id?: T;
-      };
+  linkLabel?: T;
+  emptyTitle?: T;
+  emptyText?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -942,6 +1187,36 @@ export interface PeopleSectionSelect<T extends boolean = true> {
   accent?: T;
   note?: T;
   widerLabel?: T;
+  featuredLabel?: T;
+  linkLabel?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "careers_select".
+ */
+export interface CareersSelect<T extends boolean = true> {
+  label?: T;
+  heading?: T;
+  accent?: T;
+  lead?: T;
+  body?: T;
+  alumniHeading?: T;
+  alumniNote?: T;
+  alumniLinkLabel?: T;
+  moreLabel?: T;
+  firmsLabel?: T;
+  firms?: T;
+  recognitionLabel?: T;
+  awards?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -969,13 +1244,65 @@ export interface ContactSelect<T extends boolean = true> {
 export interface SettingsSelect<T extends boolean = true> {
   email?: T;
   joinLabel?: T;
-  instagram?: T;
-  linkedin?: T;
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        label?: T;
+        id?: T;
+      };
   footerLocation?: T;
+  address?: T;
+  mapsUrl?: T;
+  contactHeading?: T;
+  contactText?: T;
+  contactTopics?:
+    | T
+    | {
+        label?: T;
+        subject?: T;
+        id?: T;
+      };
+  whatsappUrl?: T;
+  whatsappHeading?: T;
+  whatsappText?: T;
   footerTagline?: T;
+  footerExploreLabel?: T;
+  footerClubLabel?: T;
+  footerJoinHeading?: T;
+  footerJoinText?: T;
   legal?: T;
   metaTitle?: T;
   metaDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal_select".
+ */
+export interface LegalSelect<T extends boolean = true> {
+  legalNoticeTitle?: T;
+  legalNotice?: T;
+  privacyTitle?: T;
+  privacy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beyond_select".
+ */
+export interface BeyondSelect<T extends boolean = true> {
+  label?: T;
+  heading?: T;
+  accent?: T;
+  linkLabel?: T;
+  linkUrl?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

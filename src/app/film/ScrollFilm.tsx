@@ -70,12 +70,13 @@ export default function ScrollFilm() {
   useEffect(() => {
     const canvas = ref.current;
     const section = canvas?.closest('.campus-sequence');
-    if (!canvas || !section) return;
+    const journeyElement = section?.querySelector('.campus-journey');
+    if (!canvas || !section || !journeyElement) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Browsers without CSS scroll-driven animations get the same caption choreography from here.
     const choreograph = needsChoreography() && !preference.matches ? createChoreography(section) : null;
     const journey = () => {
-      const rect = section.getBoundingClientRect();
+      const rect = journeyElement.getBoundingClientRect();
       return Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)));
     };
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
@@ -218,7 +219,7 @@ export default function ScrollFilm() {
 
     const update = () => {
       if (preference.matches) return;
-      const rect = section.getBoundingClientRect();
+      const rect = journeyElement.getBoundingClientRect();
       progress = journey();
       choreograph?.(progress);
       if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
