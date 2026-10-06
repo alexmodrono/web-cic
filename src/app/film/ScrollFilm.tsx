@@ -9,7 +9,11 @@ import { FRAGMENT, VERTEX } from './shaders';
 // the current frame of each visible clip is uploaded as a texture, and the shader blends
 // the outgoing and incoming clips during their overlap.
 
-const MAX_PENDING = 4;
+// Browsers open at most six connections per host over HTTP/1.1.
+const MAX_PENDING = 6;
+// Coarse-to-fine passes: every 8th frame of the whole film first, so a fast scroll on a slow
+// connection always finds a nearby frame instead of freezing on the last one that arrived.
+const STRIDES = [8, 4, 2, 1];
 const MAX_WIDTH = 1600;
 const GRADE: [number, number, number, number] = [1.02, 1.06, 0.96, 0.015];
 const MODE = { wipe: 1, zoom: 2 } as const;
@@ -92,7 +96,10 @@ export default function ScrollFilm() {
         window.removeEventListener('resize', pose);
       };
     }
-    const tier: Tier = window.matchMedia('(max-width: 820px)').matches ? 'sd' : 'hd';
+    // Phones, and desktops on a slow or metered connection, get the smaller frames.
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
+    const slow = !!connection && (connection.saveData === true || /(^|-)(2g|3g)$/.test(connection.effectiveType ?? '') || (connection.downlink ?? Infinity) < 3);
+    const tier: Tier = slow || window.matchMedia('(max-width: 820px)').matches ? 'sd' : 'hd';
     const segments: Segment[] = layout(clips);
     const frames = new Map<string, HTMLImageElement>();
     const pending = new Set<string>();
@@ -102,7 +109,8 @@ export default function ScrollFilm() {
     let stopped = false;
     let lost = false;
 
-    // Frames a clip needs, nearest first, then everything ahead in scroll order.
+    // Frames a clip needs, nearest first; then the whole film in coarse-to-fine passes, each pass
+    // radiating from the reader's position in the current clip, then the clips ahead, then behind.
     function* wanted(view: Sample): Generator<string> {
       const seg = segments[view.a.segment];
       yield seg.clip.frame(view.a.frame, tier);
@@ -111,19 +119,21 @@ export default function ScrollFilm() {
       const next = segments[view.a.segment + 1]?.clip;
       if (next) for (let k = 0; k < Math.min(12, next.count); k++) yield next.frame(scrollOrder(next, k), tier);
       const ahead = seg.clip.reverse ? -1 : 1;
-      for (let k = 1; k < seg.clip.count; k++) {
-        const forward = view.a.frame + k * ahead;
-        const back = view.a.frame - k * ahead;
-        if (forward >= 0 && forward < seg.clip.count) yield seg.clip.frame(forward, tier);
-        if (back >= 0 && back < seg.clip.count) yield seg.clip.frame(back, tier);
-      }
-      for (let s = view.a.segment + 1; s < segments.length; s++) {
-        const clip = segments[s].clip;
-        for (let k = 0; k < clip.count; k++) yield clip.frame(scrollOrder(clip, k), tier);
-      }
-      for (let s = view.a.segment - 1; s >= 0; s--) {
-        const clip = segments[s].clip;
-        for (let k = clip.count - 1; k >= 0; k--) yield clip.frame(scrollOrder(clip, k), tier);
+      for (const stride of STRIDES) {
+        for (let k = 1; k < seg.clip.count; k++) {
+          const forward = view.a.frame + k * ahead;
+          const back = view.a.frame - k * ahead;
+          if (forward >= 0 && forward < seg.clip.count && forward % stride === 0) yield seg.clip.frame(forward, tier);
+          if (back >= 0 && back < seg.clip.count && back % stride === 0) yield seg.clip.frame(back, tier);
+        }
+        for (let s = view.a.segment + 1; s < segments.length; s++) {
+          const clip = segments[s].clip;
+          for (let k = 0; k < clip.count; k += stride) yield clip.frame(scrollOrder(clip, k), tier);
+        }
+        for (let s = view.a.segment - 1; s >= 0; s--) {
+          const clip = segments[s].clip;
+          for (let k = clip.count - 1; k >= 0; k -= stride) yield clip.frame(scrollOrder(clip, k), tier);
+        }
       }
     }
 
