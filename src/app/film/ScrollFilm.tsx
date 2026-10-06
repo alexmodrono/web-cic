@@ -5,9 +5,10 @@ import { createChoreography, needsChoreography } from './choreography';
 import { FRAGMENT, VERTEX } from './shaders';
 
 // A scroll-scrubbed film: several frame sequences composited on one WebGL canvas.
-// Document scroll is the only timeline. Frames are fetched around the reader's position,
-// the current frame of each visible clip is uploaded as a texture, and the shader blends
-// the outgoing and incoming clips during their overlap.
+// Document scroll is the only timeline. A small preview of every frame loads first, so the film
+// moves from the first scroll even on a slow connection; full-size frames replace the previews as
+// they arrive. The current frame of each visible clip is uploaded as a texture, and the shader
+// blends the outgoing and incoming clips during their overlap.
 
 // Browsers open at most six connections per host over HTTP/1.1.
 const MAX_PENDING = 6;
@@ -109,32 +110,41 @@ export default function ScrollFilm() {
     let stopped = false;
     let lost = false;
 
-    // Frames a clip needs, nearest first; then the whole film in coarse-to-fine passes, each pass
-    // radiating from the reader's position in the current clip, then the clips ahead, then behind.
-    function* wanted(view: Sample): Generator<string> {
+    // Coarse-to-fine order over a tier: each pass radiates from the reader's frame in the current
+    // clip, then covers the clips ahead, then the clips behind.
+    function* sweep(view: Sample, size: Tier): Generator<string> {
       const seg = segments[view.a.segment];
-      yield seg.clip.frame(view.a.frame, tier);
-      if (view.b) yield segments[view.b.segment].clip.frame(view.b.frame, tier);
-      // The next clip's opening frames come early so a handover never starts with a missing texture.
-      const next = segments[view.a.segment + 1]?.clip;
-      if (next) for (let k = 0; k < Math.min(12, next.count); k++) yield next.frame(scrollOrder(next, k), tier);
       const ahead = seg.clip.reverse ? -1 : 1;
       for (const stride of STRIDES) {
         for (let k = 1; k < seg.clip.count; k++) {
           const forward = view.a.frame + k * ahead;
           const back = view.a.frame - k * ahead;
-          if (forward >= 0 && forward < seg.clip.count && forward % stride === 0) yield seg.clip.frame(forward, tier);
-          if (back >= 0 && back < seg.clip.count && back % stride === 0) yield seg.clip.frame(back, tier);
+          if (forward >= 0 && forward < seg.clip.count && forward % stride === 0) yield seg.clip.frame(forward, size);
+          if (back >= 0 && back < seg.clip.count && back % stride === 0) yield seg.clip.frame(back, size);
         }
         for (let s = view.a.segment + 1; s < segments.length; s++) {
           const clip = segments[s].clip;
-          for (let k = 0; k < clip.count; k += stride) yield clip.frame(scrollOrder(clip, k), tier);
+          for (let k = 0; k < clip.count; k += stride) yield clip.frame(scrollOrder(clip, k), size);
         }
         for (let s = view.a.segment - 1; s >= 0; s--) {
           const clip = segments[s].clip;
-          for (let k = clip.count - 1; k >= 0; k -= stride) yield clip.frame(scrollOrder(clip, k), tier);
+          for (let k = clip.count - 1; k >= 0; k -= stride) yield clip.frame(scrollOrder(clip, k), size);
         }
       }
+    }
+
+    // The frames on screen first, then every preview, then the full-size film.
+    function* wanted(view: Sample): Generator<string> {
+      const seg = segments[view.a.segment];
+      yield seg.clip.frame(view.a.frame, tier);
+      if (view.b) yield segments[view.b.segment].clip.frame(view.b.frame, tier);
+      yield seg.clip.frame(view.a.frame, 'lo');
+      if (view.b) yield segments[view.b.segment].clip.frame(view.b.frame, 'lo');
+      yield* sweep(view, 'lo');
+      // The next clip's opening frames come early so a handover never starts on a preview.
+      const next = segments[view.a.segment + 1]?.clip;
+      if (next) for (let k = 0; k < Math.min(12, next.count); k++) yield next.frame(scrollOrder(next, k), tier);
+      yield* sweep(view, tier);
     }
 
     const fetchFrame = (url: string) => {
@@ -161,14 +171,22 @@ export default function ScrollFilm() {
       }
     };
 
-    // Nearest loaded frame of a clip to the one wanted, or null while nothing has arrived.
-    const nearest = (segmentIndex: number, frame: number) => {
+    // Nearest loaded frame of a clip at one size, or null while nothing has arrived.
+    const nearestAt = (segmentIndex: number, frame: number, size: Tier) => {
       const clip = segments[segmentIndex].clip;
       for (let k = 0; k < clip.count; k++) {
-        const hit = [frame + k, frame - k].find((i) => i >= 0 && i < clip.count && frames.has(clip.frame(i, tier)));
-        if (hit !== undefined) return { image: frames.get(clip.frame(hit, tier)) as HTMLImageElement, url: clip.frame(hit, tier), frame: hit };
+        const hit = [frame + k, frame - k].find((i) => i >= 0 && i < clip.count && frames.has(clip.frame(i, size)));
+        if (hit !== undefined) return { image: frames.get(clip.frame(hit, size)) as HTMLImageElement, url: clip.frame(hit, size), frame: hit };
       }
       return null;
+    };
+
+    // The full-size frame when it is at least as close to the wanted one as the preview, else the preview.
+    const nearest = (segmentIndex: number, frame: number) => {
+      const full = nearestAt(segmentIndex, frame, tier);
+      const preview = nearestAt(segmentIndex, frame, 'lo');
+      if (!full || !preview) return full ?? preview;
+      return Math.abs(full.frame - frame) <= Math.max(1, Math.abs(preview.frame - frame)) ? full : preview;
     };
 
     const bind = (unit: 0 | 1, url: string, image: HTMLImageElement) => {

@@ -13,6 +13,8 @@ services:
       - SITE_NOINDEX=1
     volumes:
       - cic_staging_media:/app/public/media
+      # Resized copies of images, kept across deploys so they are not regenerated.
+      - cic_staging_image_cache:/app/.next/cache/images
     networks:
       - postgres-network
     logging:
@@ -22,6 +24,8 @@ services:
 volumes:
   cic_staging_media:
     name: cic_staging_media
+  cic_staging_image_cache:
+    name: cic_staging_image_cache
 
 networks:
   postgres-network:

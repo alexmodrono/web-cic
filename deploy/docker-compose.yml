@@ -12,6 +12,8 @@ services:
       - NODE_ENV=production
     volumes:
       - cic_media:/app/public/media
+      # Resized copies of images, kept across deploys so they are not regenerated.
+      - cic_image_cache:/app/.next/cache/images
     networks:
       - postgres-network
     logging:
@@ -21,6 +23,8 @@ services:
 volumes:
   cic_media:
     name: cic_media
+  cic_image_cache:
+    name: cic_image_cache
 
 networks:
   postgres-network:

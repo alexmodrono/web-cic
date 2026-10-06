@@ -16,7 +16,8 @@ FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app ./
-RUN mkdir -p /app/public/media && chown -R node:node /app/public/media && chmod +x /app/deploy/entrypoint.sh
+# public/media holds uploads; .next/cache/images holds resized copies. Both are volumes in production.
+RUN mkdir -p /app/public/media /app/.next/cache/images && chown -R node:node /app/public/media /app/.next/cache && chmod +x /app/deploy/entrypoint.sh
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

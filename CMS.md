@@ -37,7 +37,7 @@ The **Awards** rows in the same section appear on the separate **History** page 
 
 ## Images
 
-Upload under **Content → Media** or straight from an event or person. Event photographs should be landscape and around 1400px wide. Portraits should be at least 800px tall. Always fill in the description; it is read aloud by screen readers.
+Upload under **Content → Media** or straight from an event or person. Event photographs should be landscape and around 1400px wide. Portraits should be at least 800px tall. The site sends each visitor a copy resized for their screen, so there is no need to shrink photographs first; anything larger than 2400px is scaled down on upload. Always fill in the description; it is read aloud by screen readers.
 
 ---
 
@@ -62,7 +62,7 @@ The site is served from the club's server at http://91.134.56.104:1338 by Docker
 
 **Secrets in Gitea.** The repository has two Action secrets, `REGISTRY_USER` and `REGISTRY_TOKEN`, a personal access token limited to the package scope, used to push and pull the image. If the token is revoked, create a new one under your Gitea settings, Applications, with `write:package`, and update the secret.
 
-**What lives on the server.** `~/cic-deploy/docker-compose.yml` and `backup.sh` (copies of the files in `deploy/`), plus `~/cic-deploy/.env` with `PAYLOAD_SECRET`, `DATABASE_URL` and `SITE_URL`. Uploaded images are on the Docker volume `cic_media`. The database is `cic` in the shared Postgres container, owned by the `cic` role.
+**What lives on the server.** `~/cic-deploy/docker-compose.yml` and `backup.sh` (copies of the files in `deploy/`), plus `~/cic-deploy/.env` with `PAYLOAD_SECRET`, `DATABASE_URL` and `SITE_URL`. Uploaded images are on the Docker volume `cic_media`; resized copies that Next.js generates for visitors are kept on `cic_image_cache` (safe to delete; they are regenerated on demand). CI does not copy the compose file, so copy `deploy/docker-compose.yml` to the server by hand when it changes. The database is `cic` in the shared Postgres container, owned by the `cic` role.
 
 **Data safety.** The container starts by applying pending Payload migrations and never pushes schema. A cron job at 03:15 dumps the database and archives the media volume to `~/backups/cic`, keeping thirty days. To restore: `gunzip -c db-DATE.sql.gz | docker exec -i shared-postgres psql -U admin -d cic` and untar the media archive into the volume.
 
@@ -112,3 +112,5 @@ Three event announcements have been imported. Juan Flames / BME has a confirmed 
 The pending September migrations add the new fields, commit the alumni group, then import the presentation once on deployment. Source notes and extracted assets are in `source/presentation-2026/`. Fresh installations receive the same content from `npm run seed`. Existing local SQLite installations can apply it with `npm run content:update`, then restart the dev server to refresh cached content. This deliberately reapplies the presentation’s editorial text and roster fields and is not a routine seed step. Rerunning does not duplicate people, events or media. Prior text remains in Payload Versions. Schema rollback preserves editorial text but removes the new history field and maps alumni back to board; restore content separately from Versions or a database backup if required.
 
 The social links migration (`20261006_131927_social_links`) moves the saved LinkedIn and Instagram addresses into the new **Social links** list, so the footer keeps its icons. Rolling it back restores the first LinkedIn and Instagram rows; rows for other platforms are dropped.
+
+**The campus film** is drawn from still frames in `public/*-frames/`, in three sizes: `hd` (desktop), `sd` (phones and slow connections) and `lo`, a 320px preview of every frame that loads first so the film moves from the first scroll on a new visit. Full-size frames replace the previews as they arrive. `scripts/extract-frames.sh` produces all three sizes for a new clip.

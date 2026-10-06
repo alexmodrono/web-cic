@@ -4,8 +4,8 @@
 
 export type Transition = 'wipe' | 'zoom';
 
-/** Frame size tier: hd for desktops, sd for phones. Clips with one size ignore it. */
-export type Tier = 'hd' | 'sd';
+/** Frame size tier: hd for desktops, sd for phones, lo a 320px preview loaded first so the film always moves. */
+export type Tier = 'hd' | 'sd' | 'lo';
 
 export type Clip = {
   id: string;
