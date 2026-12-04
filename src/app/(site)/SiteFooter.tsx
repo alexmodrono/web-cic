@@ -11,14 +11,15 @@ import { socialName } from '@/payload/social';
 
 const pages = [
   { label: 'Home', href: '/' },
+  { label: 'Fund', href: '/fund' },
   { label: 'History', href: '/history' },
   { label: 'Events', href: '/events' },
   { label: 'Members', href: '/members' },
 ];
 const club = [
   { label: 'Programmes', href: '/#programmes' },
-  { label: 'The fund', href: '/#fund' },
-  { label: 'Upcoming events', href: '/#events' },
+  { label: 'Executive board', href: '/members#board' },
+  { label: 'Beyond the classroom', href: '/events#beyond' },
   { label: 'Alumni', href: '/members#alumni' },
 ];
 

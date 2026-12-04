@@ -1,5 +1,4 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
-import { refreshContent } from '../payload/content-refresh';
 import { convertLegacyLogos } from '../payload/logo-library';
 
 type Rows<T> = { rows: T[] };
@@ -203,7 +202,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   for (const slug of ['history-section', 'events-section'] as const) {
     await payload.updateGlobal({ slug, data: { _status: 'published' }, req, context: { disableRevalidate: true } });
   }
-  await refreshContent(payload, req);
+  // Deployments must preserve editorial content. The presentation import is an
+  // explicit operation (`npm run content:update`), or part of a fresh seed.
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {

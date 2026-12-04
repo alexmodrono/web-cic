@@ -56,7 +56,7 @@ The first visit to `/admin` asks you to create the first account. That account b
 
 ## Production
 
-The site is served from the club's server at http://91.134.56.104:1338 by Docker, and deployed automatically from this repository.
+The production site is [cic.amodrono.com](https://cic.amodrono.com). Docker runs Next.js and Payload on SureServer. Cloudflare serves HTTPS and caches eligible static assets.
 
 **How a deploy happens.** Every push to `main` runs `.gitea/workflows/deploy.yml`. The first job builds the Docker image from a clean checkout and pushes it to Gitea's container registry, tagged with the commit and as `latest`. The second job runs on the host and, in `~/cic-deploy`, pulls that image, recreates the `cic-web` container and prunes old images. The server never builds anything and holds no copy of the code.
 
@@ -72,7 +72,9 @@ The site is served from the club's server at http://91.134.56.104:1338 by Docker
 
 **Staging.** A second stack runs at http://91.134.56.104:1339 from the `staging` branch, with its own database (`cic_staging`), media volume and admin accounts, and tells search engines not to index it. To preview a change before it goes live, push it to `staging` (for example `git push origin main:staging`), check it there, then merge to `main`. Content edited in the staging admin stays in staging; it is a rehearsal space, not a source. Its folder on the server is `~/cic-staging`.
 
-**Moving to a domain later.** Set `SITE_URL` to the new HTTPS origin in `~/cic-deploy/.env`, put Caddy or nginx in front of port 1338 with TLS, and restart the container. With an HTTPS origin Payload also turns on its CSRF allowlist for the admin cookie; over plain HTTP that allowlist is deliberately left off because browsers cannot satisfy it.
+**Production domain.** The proxied `cic` DNS record in Cloudflare points to the `cic-sureserver` tunnel. Its public hostname routes to `http://cic-web:3000` on the production Compose network. Port 1338 is bound to loopback for checks from SureServer. Payload uses `SITE_URL=https://cic.amodrono.com` for its admin origin and the site uses it for canonical and sitemap URLs.
+
+The `cic-tunnel` service reads `TUNNEL_TOKEN` from `~/cic-deploy/.env.cloudflared` (mode 600). When replacing the server or rotating the credential, use the connector token for the existing tunnel and recreate `cic-tunnel` with Docker Compose. On SureServer, use the system Docker socket (`docker -H unix:///var/run/docker.sock compose` from `~/cic-deploy`).
 
 ## Changing the schema
 
@@ -109,7 +111,7 @@ The History archive has three editorial chapters: the founding and early growth 
 
 Three event announcements have been imported. Juan Flames / BME has a confirmed date of **28 September 2026**. The banking series has only **September 2026** and McKinsey × CIC only **October 2026**. Their month is in the category and description; their exact dates remain empty. They appear under All events until an editor supplies an exact date, at which point the upcoming logic and calendar apply automatically. Missing individual LinkedIn URLs remain blank. Higher-resolution versions of the presentation’s small portraits can be uploaded later.
 
-The pending September migrations add the new fields, commit the alumni group, then import the presentation once on deployment. Source notes and extracted assets are in `source/presentation-2026/`. Fresh installations receive the same content from `npm run seed`. Existing local SQLite installations can apply it with `npm run content:update`, then restart the dev server to refresh cached content. This deliberately reapplies the presentation’s editorial text and roster fields and is not a routine seed step. Rerunning does not duplicate people, events or media. Prior text remains in Payload Versions. Schema rollback preserves editorial text but removes the new history field and maps alumni back to board; restore content separately from Versions or a database backup if required.
+The September and October migrations add the new fields and convert saved company names and social links to their new storage formats. Normal deployments preserve saved editorial content; they do not import the presentation. Migrations already recorded in the database are skipped on subsequent deployments. Source notes and extracted assets are in `source/presentation-2026/`. Fresh installations receive the presentation content from `npm run seed`. The explicit `npm run content:update` command deliberately reapplies the presentation’s editorial text and roster fields, overwriting matching records and publishing them; do not run it to deploy code or preserve admin edits. Prior text remains in Payload Versions. Schema rollbacks can remove fields, versions and content; use a database backup to recover those values.
 
 The social links migration (`20261006_131927_social_links`) moves the saved LinkedIn and Instagram addresses into the new **Social links** list, so the footer keeps its icons. Rolling it back restores the first LinkedIn and Instagram rows; rows for other platforms are dropped.
 

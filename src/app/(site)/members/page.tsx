@@ -19,9 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default async function MembersPage() {
-  const { people, peopleSection, careers, about, settings, legal } = await getContent();
+  const { people, peopleSection, careers, settings, legal } = await getContent();
   const { featured, board, featuredAlumni, alumni } = groupMembers(people);
-  const history = about.membershipHistory ?? [];
 
   return <>
     <SiteHeader joinLabel={settings.joinLabel} />
@@ -29,7 +28,6 @@ export default async function MembersPage() {
       <div className="page-intro">
         <Link className="back-link" href="/">← Back to the club</Link>
         <div className="page-intro-grid"><h1>Our members.</h1><div><p className="page-lead">{peopleSection.heading} {peopleSection.accent}</p><p>The people behind the club: a shared interest in finance, different perspectives and a community that continues beyond university.</p></div></div>
-        <div className="page-jumps" aria-label="Member sections">{featured.length > 0 && <a href="#featured">Featured members <span aria-hidden="true">↓</span></a>}{(board.length > 0 || featured.length === 0) && <a href="#board">Executive board <span aria-hidden="true">↓</span></a>}<a href="#alumni">Alumni <span aria-hidden="true">↓</span></a>{history.length > 0 && <a href="#history">Club history <span aria-hidden="true">↓</span></a>}</div>
       </div>
       {featured.length > 0 && <section id="featured" className="member-section featured-members" aria-labelledby="featured-title">
         <div className="member-section-heading"><h2 id="featured-title">Featured members</h2></div>
@@ -53,11 +51,6 @@ export default async function MembersPage() {
         <FirmMarquee firms={careers.firms} label={careers.firmsLabel} more={careers.moreLabel} />
         {featuredAlumni.length === 0 && alumni.length === 0 && <p className="event-empty">Alumni profiles will be shared soon.</p>}
       </section>
-      {history.length > 0 && <section id="history" className="member-section community-history" aria-labelledby="history-title">
-        <div className="member-section-heading"><h2 id="history-title">Our story so far.</h2><p>A community built over time</p></div>
-        <p className="history-intro">{about.body}</p>
-        <Link className="text-link" href="/history">Explore our history <span aria-hidden="true">↗</span></Link>
-      </section>}
       <div className="member-invitation"><div><h2>Your next chapter.</h2><p>Be part of the Comillas Investment Club community.</p></div><Link className="button light" href="/#contact">{settings.joinLabel} <span aria-hidden="true">↗</span></Link></div>
     </main>
     <SiteFooter settings={settings} legal={legal} />

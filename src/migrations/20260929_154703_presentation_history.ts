@@ -37,7 +37,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "about_membership_history_parent_id_idx" ON "about_membership_history" USING btree ("_parent_id");
   CREATE INDEX "_about_v_version_membership_history_order_idx" ON "_about_v_version_membership_history" USING btree ("_order");
   CREATE INDEX "_about_v_version_membership_history_parent_id_idx" ON "_about_v_version_membership_history" USING btree ("_parent_id");`)
-  // The presentation import writes fields added by later migrations, so 20261005_160132_logo_library_and_landing_copy runs it.
+  // Changing defaults does not replace saved copy. Presentation imports are explicit.
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {

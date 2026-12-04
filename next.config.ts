@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // Uploads and site images are resized per screen and served as WebP. Only these paths are optimised;
   // resized copies are kept for a month (uploads get a new filename whenever they change).
   images: {
-    localPatterns: [{ pathname: '/api/media/file/**', search: '' }, { pathname: '/images/**', search: '' }],
+    localPatterns: [{ pathname: '/api/media/file/**', search: '' }, { pathname: '/images/**', search: '' }, { pathname: '/talk-frames/hd/**', search: '' }],
     minimumCacheTTL: 2678400,
   },
   // Film frames and site images rarely change and are heavy; let browsers keep them for a week.

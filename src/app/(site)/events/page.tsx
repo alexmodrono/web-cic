@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getContent } from '../content';
 import { madridDate } from '../event-dates';
 import EventsBrowser from '../EventsBrowser';
+import BeyondClassroom from '../BeyondClassroom';
 import SiteHeader from '../SiteHeader';
 import SiteFooter from '../SiteFooter';
 
@@ -18,15 +19,19 @@ export const metadata: Metadata = {
 };
 
 export default async function EventsPage() {
-  const { events, settings, beyond, legal } = await getContent();
+  const { events, settings, beyond, about, careers, legal } = await getContent();
+  const today = madridDate(new Date());
   return <>
     <SiteHeader joinLabel={settings.joinLabel} />
-    <main id="main-content" className="directory-page" tabIndex={-1}>
+    <main id="main-content" tabIndex={-1}>
+      <div className="directory-page">
       <div className="page-intro">
         <Link className="back-link" href="/">← Back to the club</Link>
         <div className="page-intro-grid"><h1>Events.</h1><div><p className="page-lead">{beyond.heading} {beyond.accent}</p><p>Talks, company visits and conversations that bring our community together. Find your next event or revisit the moments that shaped the club.</p></div></div>
       </div>
-      <EventsBrowser events={events} today={madridDate(new Date())} />
+      <EventsBrowser events={events} today={today} />
+      </div>
+      <BeyondClassroom events={events} history={about.membershipHistory} awards={careers.awards} today={today} />
     </main>
     <SiteFooter settings={settings} legal={legal} />
   </>;

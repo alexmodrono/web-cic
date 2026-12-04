@@ -6,7 +6,7 @@ services:
     container_name: cic-web
     restart: unless-stopped
     ports:
-      - "1338:3000"
+      - "127.0.0.1:1338:3000"
     env_file: .env
     environment:
       - NODE_ENV=production
@@ -15,7 +15,17 @@ services:
       # Resized copies of images, kept across deploys so they are not regenerated.
       - cic_image_cache:/app/.next/cache/images
     networks:
+      - default
       - postgres-network
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  cic-tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: .env.cloudflared
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "5" }

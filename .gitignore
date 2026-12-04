@@ -47,3 +47,6 @@ next-env.d.ts
 
 # deploy
 !deploy/.env.example
+
+# production snapshots pulled from the server
+/backups

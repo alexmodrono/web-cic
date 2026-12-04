@@ -42,7 +42,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "people_companies_parent_id_idx" ON "people_companies" USING btree ("_parent_id");
   CREATE INDEX "_people_v_version_companies_order_idx" ON "_people_v_version_companies" USING btree ("_order");
   CREATE INDEX "_people_v_version_companies_parent_id_idx" ON "_people_v_version_companies" USING btree ("_parent_id");`)
-  // Editorial data is imported by the next migration, after these enum changes commit.
+  // Presentation content is seeded or imported explicitly, outside deployments.
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {

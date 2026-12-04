@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 
 FROM deps AS build
 COPY . .
-RUN --mount=type=cache,target=/app/.next/cache npm run build && npm prune --omit=dev
+RUN --mount=type=cache,target=/app/.next/cache npm run test:migrations && npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app

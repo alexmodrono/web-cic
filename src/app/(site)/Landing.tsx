@@ -3,15 +3,10 @@ import Image from 'next/image';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import ScrollFilm from '../film/ScrollFilm';
-import UpcomingEvents from './UpcomingEvents';
-import HistorySummary from './HistorySummary';
-import PeopleGrid from './PeopleGrid';
 import SiteHeader from './SiteHeader';
-import FirmMarquee from './FirmMarquee';
 import { lines } from './lines';
 import FooterContactForm from './FooterContactForm';
 import { contactTopics } from './contact-draft';
-import { groupMembers } from './member-content';
 import type { About, Beyond, Career, Contact, Legal, Event, EventsSection, Fund, Hero, HistorySection, PeopleSection, Person, Programme, Setting, WhatWeDo } from '@/payload-types';
 
 export type LandingContent = {
@@ -26,13 +21,11 @@ function Heading({ heading, accent, id }: { heading: string; accent: string; id?
   return <h2 id={id}>{lines(heading)}<br /><em>{accent}</em></h2>;
 }
 
-export default function Landing({ content, today }: { content: LandingContent; today: string }) {
-  const { hero, about, what, fund, historySection, eventsSection, careers, peopleSection, contact, settings, programmes, events, people } = content;
+export default function Landing({ content }: { content: LandingContent }) {
+  const { hero, about, what, contact, settings, programmes } = content;
   // Upgrade the previous default while preserving headings written by editors.
   const defaultProgrammeHeading = what.heading === 'Curiosity, put' && what.accent === 'into practice.';
   const mail = `mailto:${settings.email}`;
-  const { featured, board, featuredAlumni, alumni } = groupMembers(people);
-  const alumniPreview = [...featuredAlumni, ...alumni].slice(0, 4);
   useEffect(() => {
     const nodes = document.querySelectorAll('.reveal');
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }), { threshold: 0.08 });
@@ -77,52 +70,17 @@ export default function Landing({ content, today }: { content: LandingContent; t
                 <span className="number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   <h3>{p.title}</h3>
-                  {p.audience && <p className="path-audience">{p.audience}</p>}
                   <p>{p.description}</p>
-                  {p.selection && <div className="path-steps"><span>{what.stepsLabel}</span><ol role="list">{p.selection.split('\n').filter(Boolean).map((step) => <li key={step}>{step}</li>)}</ol></div>}
                 </div>
               </li>)}</ol>
               <div className="programme-actions">
                 <Link className="button light" href="/#contact">{what.enquireLabel} <Arrow /></Link>
-                <a className="text-link" href="#fund">{what.fundLinkLabel} <span>↓</span></a>
+                <Link className="text-link" href="/fund">{what.fundLinkLabel} <Arrow /></Link>
               </div>
             </div>
           </section>
         </div>
       </div>
-      <section id="fund" className="fund section">
-        <div className="fund-heading reveal"><Heading heading={fund.heading} accent={fund.accent} /><div><p>{fund.lead}</p><p>{fund.body}</p></div></div>
-        <div className="process reveal">{fund.steps?.map((step, i) => <div key={step.id ?? step.title}><span>{String(i + 1).padStart(2, '0')} <b>↗</b></span><h3>{step.title}</h3><p>{step.text}</p></div>)}</div>
-        <div className="fund-note">{fund.universeLabel} <span>{fund.universe}</span></div>
-      </section>
-      <HistorySummary section={historySection} history={about.membershipHistory} awards={careers.awards} />
-      <UpcomingEvents section={eventsSection} events={events} today={today} />
-      <section id="who" className="people section">
-        <div className="section-heading reveal"><Heading heading={peopleSection.heading} accent={peopleSection.accent} /><p>{lines(peopleSection.note)}</p></div>
-        {featured.length > 0 && <section className="featured-members" aria-labelledby="home-featured-title">
-          <h3 id="home-featured-title" className="member-preview-heading">{peopleSection.featuredLabel}</h3>
-          <PeopleGrid people={featured.slice(0, 2)} summary featured />
-        </section>}
-        {board.length > 0 && <>
-          <p className="board-label">{peopleSection.widerLabel}</p>
-          <PeopleGrid people={board.slice(0, 4)} summary />
-        </>}
-        <div className="summary-link"><Link className="text-link" href="/members">{peopleSection.linkLabel} <Arrow /></Link></div>
-      </section>
-      <section id="careers" className="careers section" aria-labelledby="careers-title">
-        <div className="intro reveal"><Heading id="careers-title" heading={careers.heading} accent={careers.accent} /><div><p>{careers.lead}</p><p>{careers.body}</p></div></div>
-        <div id="alumni" className="alumni-showcase">
-          <div className="alumni-showcase-heading">
-            <div>
-              <h3 id="home-alumni-title" className="member-preview-heading">{careers.alumniHeading}</h3>
-              <p>{careers.alumniNote}</p>
-            </div>
-            <Link className="text-link" href="/members#alumni">{careers.alumniLinkLabel} <Arrow /></Link>
-          </div>
-          {alumniPreview.length > 0 && <PeopleGrid people={alumniPreview} compact />}
-        </div>
-        <FirmMarquee firms={careers.firms} label={careers.firmsLabel} more={careers.moreLabel} className="reveal" />
-      </section>
       <section id="contact" className="contact section">
         <div className="contact-main">
           <div><Heading heading={contact.heading} accent={contact.accent} /><p>{contact.text}</p><a className="button light" href={mail}>{contact.buttonLabel} <Arrow /></a></div>

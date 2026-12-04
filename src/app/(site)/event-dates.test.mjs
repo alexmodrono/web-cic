@@ -46,3 +46,29 @@ test('calendar uses Monday-first weeks and handles leap years and six-week month
   assert.equal(shiftMonth('2026-12', 1), '2027-01');
   assert.equal(shiftMonth('2026-01', -1), '2025-12');
 });
+
+test('recent events cover the month before today, newest first', async () => {
+  const { recentEvents } = await import('./event-dates.ts');
+  const events = [
+    { id: 'today', date: '2026-11-21T10:00:00Z' },
+    { id: 'week', date: '2026-11-14T10:00:00Z' },
+    { id: 'edge', date: '2026-10-21T10:00:00Z' },
+    { id: 'old', date: '2026-10-20T10:00:00Z' },
+    { id: 'undated', year: 2026 },
+  ];
+  assert.deepEqual(recentEvents(events, '2026-11-21').map(({ id }) => id), ['week', 'edge']);
+});
+
+test('club years run September to August and use the year for undated records', async () => {
+  const { eventSeasons } = await import('./event-dates.ts');
+  const seasons = eventSeasons([
+    { id: 'sep', date: '2026-09-28T10:00:00Z' },
+    { id: 'aug', date: '2026-08-31T10:00:00Z' },
+    { id: 'year-only', year: 2025 },
+    { id: 'none' },
+  ]);
+  assert.deepEqual(seasons.map(({ slug, label, events }) => [slug, label, events.map(({ id }) => id)]), [
+    ['2026-27', '2026/27', ['sep']],
+    ['2025-26', '2025/26', ['aug', 'year-only']],
+  ]);
+});

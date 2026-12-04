@@ -40,3 +40,38 @@ export function shiftMonth(month: string, direction: number): string {
   const [year, index] = month.split('-').map(Number);
   return new Date(Date.UTC(year, index - 1 + direction, 1)).toISOString().slice(0, 7);
 }
+
+// Past events from the month before today, most recent first.
+export function recentEvents(events: Event[], today: string): Event[] {
+  const [year, month, day] = today.split('-').map(Number);
+  const since = new Date(Date.UTC(year, month - 2, day)).toISOString().slice(0, 10);
+  return events.filter((event) => {
+    const date = eventDay(event);
+    return date !== null && date < today && date >= since;
+  }).sort((a, b) => eventDay(b)!.localeCompare(eventDay(a)!));
+}
+
+export type Season = { slug: string; label: string; start: number; events: Event[] };
+
+// Club years run from September to August. An exact date decides the year; a year-only record is placed
+// in the club year that starts that calendar year. Records with neither are left out.
+export function seasonStart(event: Event): number | null {
+  const day = eventDay(event);
+  if (day) {
+    const [year, month] = day.split('-').map(Number);
+    return month >= 9 ? year : year - 1;
+  }
+  return event.year ?? null;
+}
+
+export const seasonSlug = (start: number) => `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
+export const seasonLabel = (start: number) => `${start}/${String((start + 1) % 100).padStart(2, '0')}`;
+
+export function eventSeasons(events: Event[]): Season[] {
+  const byStart = new Map<number, Event[]>();
+  for (const event of events) {
+    const start = seasonStart(event);
+    if (start !== null) byStart.set(start, [...(byStart.get(start) ?? []), event]);
+  }
+  return [...byStart].sort(([a], [b]) => b - a).map(([start, list]) => ({ start, slug: seasonSlug(start), label: seasonLabel(start), events: allEvents(list) }));
+}

@@ -14,7 +14,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "programmes" ADD COLUMN "selection" varchar;
   ALTER TABLE "_programmes_v" ADD COLUMN "version_audience" varchar;
   ALTER TABLE "_programmes_v" ADD COLUMN "version_selection" varchar;`)
-  // The programme import runs in 20261005_160132_logo_library_and_landing_copy, after the last schema change.
+  // Saved programmes are preserved; presentation imports run only when requested.
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {

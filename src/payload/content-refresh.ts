@@ -28,7 +28,7 @@ export async function refreshProgrammes(payload: Payload, req?: Partial<PayloadR
   }
 }
 
-/** Explicit editorial import, shared by the production migration and local update command.
+/** Explicit editorial import, shared by the fresh seed and manual update command.
  * Re-running updates the same records. Older versions and unrelated custom records remain.
  */
 export async function refreshContent(payload: Payload, req?: Partial<PayloadRequest>) {

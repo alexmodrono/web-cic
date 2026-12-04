@@ -8,6 +8,7 @@ import { useRef, useState } from 'react';
 // One link per page. Sections of the landing page are reached from the page itself.
 const links = [
   { label: 'Home', href: '/' },
+  { label: 'Fund', href: '/fund' },
   { label: 'History', href: '/history' },
   { label: 'Events', href: '/events' },
   { label: 'Members', href: '/members' },
