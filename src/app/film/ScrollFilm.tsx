@@ -5,17 +5,21 @@ import { createChoreography, needsChoreography } from './choreography';
 import { FRAGMENT, VERTEX } from './shaders';
 
 // A scroll-scrubbed film: several frame sequences composited on one WebGL canvas.
-// Document scroll is the only timeline. A small preview of every frame loads first, so the film
-// moves from the first scroll even on a slow connection; full-size frames replace the previews as
-// they arrive. The current frame of each visible clip is uploaded as a texture, and the shader
-// blends the outgoing and incoming clips during their overlap.
+// Document scroll is the only timeline. Sharp frames sized for the screen load coarse to fine
+// (every 8th frame of the whole film first), and the film shows the nearest sharp frame it has,
+// so a first scroll on a new visit stays sharp and only moves at a lower frame rate until the
+// gaps fill in. A sparse set of small previews covers the moments before any sharp frame is near.
+// The current frame of each visible clip is uploaded as a texture, and the shader blends the
+// outgoing and incoming clips during their overlap.
 
-// Browsers open at most six connections per host over HTTP/1.1.
-const MAX_PENDING = 6;
-// Coarse-to-fine passes: every 8th frame of the whole film first, so a fast scroll on a slow
-// connection always finds a nearby frame instead of freezing on the last one that arrived.
+// Frames come over HTTP/2 or 3 from Cloudflare, so a few more requests in flight keep the line busy.
+const MAX_PENDING = 8;
 const STRIDES = [8, 4, 2, 1];
-const MAX_WIDTH = 1600;
+// Previews only fill the gaps between sharp frames, so every 4th is enough.
+const PREVIEW_STRIDES = [8, 4];
+// A sharp frame this many frames away (a third of a second at 12 fps) beats an exact preview.
+const SHARP_REACH = 4;
+const MAX_WIDTH = 2560;
 const GRADE: [number, number, number, number] = [1.02, 1.06, 0.96, 0.015];
 const MODE = { wipe: 1, zoom: 2 } as const;
 
@@ -97,10 +101,19 @@ export default function ScrollFilm() {
         window.removeEventListener('resize', pose);
       };
     }
-    // Phones, and desktops on a slow or metered connection, get the smaller frames.
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
-    const slow = !!connection && (connection.saveData === true || /(^|-)(2g|3g)$/.test(connection.effectiveType ?? '') || (connection.downlink ?? Infinity) < 3);
-    const tier: Tier = slow || window.matchMedia('(max-width: 820px)').matches ? 'sd' : 'hd';
+    // The frame size follows the pixels the film covers. Portrait screens only see the middle of a
+    // landscape frame and get a full-height slice of it. Visitors who asked to save data get md at most.
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const saveData = connection?.saveData === true;
+    const pickTier = (): Tier => {
+      const width = canvas.clientWidth || window.innerWidth;
+      const height = canvas.clientHeight || window.innerHeight;
+      if (width / Math.max(1, height) <= 0.75) return 'pt';
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const covered = Math.max(width, (height * 16) / 9) * dpr; // object-fit: cover of a 16:9 frame
+      return covered > 1400 && !saveData ? 'hd' : 'md';
+    };
+    let tier: Tier = pickTier();
     const segments: Segment[] = layout(clips);
     const frames = new Map<string, HTMLImageElement>();
     const pending = new Set<string>();
@@ -112,10 +125,10 @@ export default function ScrollFilm() {
 
     // Coarse-to-fine order over a tier: each pass radiates from the reader's frame in the current
     // clip, then covers the clips ahead, then the clips behind.
-    function* sweep(view: Sample, size: Tier): Generator<string> {
+    function* sweep(view: Sample, size: Tier, strides: number[]): Generator<string> {
       const seg = segments[view.a.segment];
       const ahead = seg.clip.reverse ? -1 : 1;
-      for (const stride of STRIDES) {
+      for (const stride of strides) {
         for (let k = 1; k < seg.clip.count; k++) {
           const forward = view.a.frame + k * ahead;
           const back = view.a.frame - k * ahead;
@@ -133,18 +146,18 @@ export default function ScrollFilm() {
       }
     }
 
-    // The frames on screen first, then every preview, then the full-size film.
+    // The frames on screen first, then a sparse set of previews, then the sharp film coarse to fine.
     function* wanted(view: Sample): Generator<string> {
       const seg = segments[view.a.segment];
       yield seg.clip.frame(view.a.frame, tier);
       if (view.b) yield segments[view.b.segment].clip.frame(view.b.frame, tier);
       yield seg.clip.frame(view.a.frame, 'lo');
       if (view.b) yield segments[view.b.segment].clip.frame(view.b.frame, 'lo');
-      yield* sweep(view, 'lo');
+      yield* sweep(view, 'lo', PREVIEW_STRIDES);
       // The next clip's opening frames come early so a handover never starts on a preview.
       const next = segments[view.a.segment + 1]?.clip;
-      if (next) for (let k = 0; k < Math.min(12, next.count); k++) yield next.frame(scrollOrder(next, k), tier);
-      yield* sweep(view, tier);
+      if (next) for (let k = 0; k < Math.min(12, next.count); k += 2) yield next.frame(scrollOrder(next, k), tier);
+      yield* sweep(view, tier, STRIDES);
     }
 
     const fetchFrame = (url: string) => {
@@ -181,12 +194,13 @@ export default function ScrollFilm() {
       return null;
     };
 
-    // The full-size frame when it is at least as close to the wanted one as the preview, else the preview.
+    // A sharp frame whenever one is within reach of the wanted one, else the closer of the two.
     const nearest = (segmentIndex: number, frame: number) => {
       const full = nearestAt(segmentIndex, frame, tier);
       const preview = nearestAt(segmentIndex, frame, 'lo');
       if (!full || !preview) return full ?? preview;
-      return Math.abs(full.frame - frame) <= Math.max(1, Math.abs(preview.frame - frame)) ? full : preview;
+      const distance = Math.abs(full.frame - frame);
+      return distance <= SHARP_REACH || distance <= Math.abs(preview.frame - frame) ? full : preview;
     };
 
     const bind = (unit: 0 | 1, url: string, image: HTMLImageElement) => {
@@ -247,6 +261,7 @@ export default function ScrollFilm() {
 
     const update = () => {
       if (preference.matches) return;
+      tier = pickTier();
       const rect = journeyElement.getBoundingClientRect();
       progress = journey();
       choreograph?.(progress);

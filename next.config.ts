@@ -6,12 +6,16 @@ const nextConfig: NextConfig = {
   // Uploads and site images are resized per screen and served as WebP. Only these paths are optimised;
   // resized copies are kept for a month (uploads get a new filename whenever they change).
   images: {
-    localPatterns: [{ pathname: '/api/media/file/**', search: '' }, { pathname: '/images/**', search: '' }, { pathname: '/talk-frames/hd/**', search: '' }],
+    localPatterns: [{ pathname: '/api/media/file/**', search: '' }, { pathname: '/images/**', search: '' }, { pathname: '/film/**', search: '' }],
     minimumCacheTTL: 2678400,
   },
-  // Film frames and site images rarely change and are heavy; let browsers keep them for a week.
+  // Film frame folders are named by a hash of their content, so browsers and Cloudflare's edge keep
+  // them for a year. Site images keep their names when they change; they are kept for a week.
   async headers() {
-    return [{ source: '/:folder(campus-frames|entrance-frames|talk-frames|images)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] }];
+    return [
+      { source: '/film/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
+    ];
   },
 };
 

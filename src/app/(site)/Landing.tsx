@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import ScrollFilm from '../film/ScrollFilm';
+import { talkFrame } from '../film/clips';
 import SiteHeader from './SiteHeader';
 import { lines } from './lines';
 import FooterContactForm from './FooterContactForm';
@@ -61,7 +62,7 @@ export default function Landing({ content }: { content: LandingContent }) {
         <div id="programmes" className="programme-anchor"><span id="what" /></div>
         <div className="programme-stage">
           <section className="film-programmes" aria-labelledby="what-title">
-            <Image className="programme-photo" src="/talk-frames/hd/frame-096.webp" alt="A finance panel at Comillas" fill sizes="100vw" />
+            <Image className="programme-photo" src={talkFrame(95, 'hd')} alt="A finance panel at Comillas" fill sizes="100vw" />
             <div className="programme-panel">
               <p className="eyebrow">{what.eyebrow || (ways[programmes.length] ? `${ways[programmes.length]} WAYS IN` : 'WAYS TO JOIN')}</p>
               <Heading id="what-title" heading={defaultProgrammeHeading ? 'Find your place' : what.heading} accent={defaultProgrammeHeading ? 'at CIC.' : what.accent} />
