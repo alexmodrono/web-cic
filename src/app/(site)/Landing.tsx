@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import ScrollFilm from '../film/ScrollFilm';
-import { talkFrame } from '../film/clips';
+import { campusFrame, talkFrame } from '../film/clips';
 import SiteHeader from './SiteHeader';
 import { lines } from './lines';
 import FooterContactForm from './FooterContactForm';
@@ -39,7 +39,10 @@ export default function Landing({ content }: { content: LandingContent }) {
       <div className="campus-sequence">
         <div className="campus-journey">
           <section className="hero" aria-labelledby="hero-title">
-            <Image className="hero-photo" src="/images/campus-poster.jpg" alt="The historic brick façade of Universidad Pontificia Comillas in Madrid" fill priority sizes="100vw" />
+            <picture>
+              <source media="(max-aspect-ratio: 3/4)" srcSet={campusFrame(0, 'pt')} />
+              <Image className="hero-photo" src={campusFrame(0, 'md')} alt="The historic brick façade of Universidad Pontificia Comillas in Madrid" fill unoptimized loading="eager" fetchPriority="high" />
+            </picture>
             <ScrollFilm />
             <div className="hero-shade" />
             <div className="hero-top"><span>{hero.topLeft}</span><span>{hero.topRight}</span></div>
